@@ -1,0 +1,77 @@
+# IVR自动化测试平台 - 完整依赖包
+# 包含所有功能，包括IVR测试和语音识别
+
+# Web框架核心
+fastapi==0.116.1
+uvicorn[standard]==0.35.0
+pydantic==2.11.7
+pydantic_core==2.33.2
+pydantic-settings==2.10.1
+
+# 数据库
+SQLAlchemy==2.0.41
+aiomysql==0.2.0
+PyMySQL==1.1.1
+
+# 认证安全
+python-jose[cryptography]==3.5.0
+passlib[bcrypt]==1.7.4
+python-multipart==0.0.20
+cryptography==43.0.3
+
+# HTTP和网络
+requests==2.32.4
+httpx==0.27.2
+websocket-client==1.8.0
+
+# 云存储
+oss2==2.19.1
+hvac==2.3.0
+
+# 配置管理
+python-dotenv==1.0.1
+PyYAML==6.0.2
+
+# 日志
+loguru==0.7.2
+
+# IVR测试核心（需要手动安装）
+# 注意：以下包需要特殊安装步骤
+
+# 1. PJSUA2安装（SIP协议栈）
+# 下载PJSIP源码并编译：
+# wget https://www.pjsip.org/release/2.15/pjproject-2.15.tar.gz
+# tar -xzf pjproject-2.15.tar.gz
+# cd pjproject-2.15
+# ./configure --enable-shared
+# make dep && make
+# sudo make install
+# pip install pjsua2
+
+# 2. 阿里云ASR语音识别（无需额外安装）
+# 使用WebSocket连接阿里云ASR服务，已包含在websocket-client中
+
+# 音频处理依赖（用于录音文件处理）
+# numpy==1.24.3                   # 可选，用于音频数据处理
+
+# 数据处理
+pandas==2.2.3
+openpyxl==3.1.5
+python-dateutil==2.9.0
+
+# 系统监控
+psutil==6.1.0
+
+# 工具库
+typing-extensions==4.12.2
+click==8.1.7
+rich==13.9.4
+tqdm==4.67.1
+
+# 生产环境
+gunicorn==23.0.0
+
+# 安装步骤：
+# 1. pip install -r requirements-full.txt
+# 2. 手动安装PJSUA2（参考上方注释）
+# 3. 设置环境变量：export ENABLE_IVR_ENGINE=true

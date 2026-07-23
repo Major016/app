@@ -1,0 +1,13 @@
+build-preprocess:
+  stage: build
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "master" || $CI_COMMIT_REF_NAME == "master" || $CI_COMMIT_REF_NAME =~ /^feature\//'
+  script:
+  - TIME_TAG=$(date '+%y%m%d%H%M')
+  - DOCKER_TAG=$TIME_TAG
+  - BASE_IMAGE=$ACR_OA_REGISTRY/ailab-apps/gpt-sovits
+  - podman build -f Dockerfile -t $BASE_IMAGE:$DOCKER_TAG .
+  - podman push $BASE_IMAGE:$DOCKER_TAG
+  artifacts:
+    reports:
+      dotenv: build.env

@@ -1,0 +1,95 @@
+graph TB
+    subgraph "前端层"
+        A[Vue.js 2.7 + Element UI]
+        B[单页应用 SPA]
+        C[响应式设计]
+    end
+    
+    subgraph "API网关层"
+        D[FastAPI 0.116.1]
+        E[JWT认证]
+        F[CORS中间件]
+        G[API文档 Swagger]
+    end
+    
+    subgraph "业务服务层"
+        H[用户管理服务]
+        I[测试用例服务]
+        J[执行集管理服务]
+        K[执行引擎服务]
+        L[IVR测试控制器]
+    end
+    
+    subgraph "数据访问层"
+        M[SQLAlchemy ORM]
+        N[异步数据库驱动]
+        O[数据模型层]
+    end
+    
+    subgraph "数据存储层"
+        P[(MySQL 8.0)]
+        Q[用户表]
+        R[测试用例表]
+        S[执行历史表]
+    end
+    
+    subgraph "外部服务"
+        T[阿里云ASR<br/>语音识别服务]
+        U[阿里云OSS<br/>对象存储]
+        V[Vault<br/>密钥管理]
+        W[SIP服务器<br/>PJSUA2协议栈]
+    end
+    
+    subgraph "IVR测试流程"
+        X[SIP注册认证]
+        Y[拨号建立通话]
+        Z[DTMF按键发送]
+        AA[录音文件生成]
+        BB[语音识别处理]
+        CC[结果分析存储]
+    end
+    
+    A --> D
+    B --> D
+    C --> D
+    
+    D --> E
+    D --> F
+    D --> G
+    
+    E --> H
+    E --> I
+    E --> J
+    E --> K
+    
+    K --> L
+    L --> X
+    X --> Y
+    Y --> Z
+    Z --> AA
+    AA --> BB
+    BB --> CC
+    
+    H --> M
+    I --> M
+    J --> M
+    K --> M
+    
+    M --> N
+    N --> O
+    O --> P
+    
+    P --> Q
+    P --> R
+    P --> S
+    
+    L --> W
+    BB --> T
+    AA --> U
+    U --> V
+    
+    style A fill:#e1f5fe
+    style D fill:#f3e5f5
+    style K fill:#fff3e0
+    style T fill:#e8f5e8
+    style P fill:#fce4ec

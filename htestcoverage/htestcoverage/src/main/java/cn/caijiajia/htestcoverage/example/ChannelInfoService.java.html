@@ -1,0 +1,647 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh">
+<head>
+    <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/>
+    <link rel="stylesheet" href="./jacoco-resources/report.css" type="text/css"/>
+    <link rel="shortcut icon" href="./jacoco-resources/report.gif" type="image/gif"/>
+    <title>ChannelInfoService.java</title>
+    <link rel="stylesheet" href="./jacoco-resources/prettify.css" type="text/css"/>
+    <script type="text/javascript" src="./jacoco-resources/prettify.js"></script>
+</head>
+<body onload="window['PR_TAB_WIDTH']=4;prettyPrint()">
+<div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html"
+                                                              class="el_session">Sessions</a></span><a
+        href="../index.html" class="el_report">tdcore_10022_20240422-16-58-17</a> &gt; <a href="index.source.html"
+                                                                                          class="el_package">cn.caijiajia.tdcore.service</a>
+    &gt; <span class="el_source">ChannelInfoService.java</span></div>
+<h1>ChannelInfoService.java</h1>
+<pre class="source lang-java linenums">package cn.caijiajia.tdcore.service;
+
+import cn.caijiajia.dal.jdbc.mybatis.plus.dto.Condition;
+import cn.caijiajia.mvc.exceptions.CjjServerException;
+import cn.caijiajia.tdcore.common.dto.Result;
+import cn.caijiajia.tdcore.common.utils.ContextUtil;
+import cn.caijiajia.tdcore.configuration.Configs;
+import cn.caijiajia.tdcore.contract.constant.ChannelExtendType;
+import cn.caijiajia.tdcore.contract.dto.channelmgr.*;
+import cn.caijiajia.tdcore.contract.dto.channelmgr.AccountInfoQry;
+import cn.caijiajia.tdcore.contract.dto.qry.ChannelInfoQry;
+import cn.caijiajia.tdcore.contract.dto.req.GetChannelInfoByCondition;
+import cn.caijiajia.tdcore.domain.es.eo.ChannelInfoEo;
+import cn.caijiajia.tdcore.domain.es.repo.ChannelInfoRepository;
+import cn.caijiajia.tdcore.domain.tdplus.mapper.*;
+import cn.caijiajia.tdcore.domain.tdplus.po.*;
+import cn.caijiajia.tdcore.mvc.annotation.TenantIdKey;
+import cn.caijiajia.tdcore.support.converter.ChannelInfoConverter;
+import com.alibaba.fastjson.JSONObject;
+import com.google.common.collect.Maps;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang.StringUtils;
+import org.assertj.core.util.Lists;
+import org.elasticsearch.index.query.BoolQueryBuilder;
+import org.elasticsearch.index.query.QueryBuilders;
+import org.elasticsearch.search.sort.SortOrder;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.elasticsearch.core.ElasticsearchRestTemplate;
+import org.springframework.data.elasticsearch.core.SearchHit;
+import org.springframework.data.elasticsearch.core.SearchHits;
+import org.springframework.data.elasticsearch.core.query.NativeSearchQuery;
+import org.springframework.data.elasticsearch.core.query.NativeSearchQueryBuilder;
+import org.springframework.data.util.Pair;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import static java.util.stream.Collectors.toList;
+
+/**
+ * @author yaojunguang
+ */
+<span class="nc" id="L50">@Slf4j</span>
+@Service
+<span class="nc" id="L52">public class ChannelInfoService {</span>
+
+    @Resource
+    private ChannelInfoMapper channelInfoMapper;
+
+    @Resource
+    private ChannelInfoRepository channelInfoRepository;
+
+    @Resource
+    private ChannelInfoConverter channelInfoConverter;
+
+    @Resource
+    private ChannelExtendAccountInfoMapper channelExtendAccountInfoMapper;
+    @Resource
+    private ChannelExtendCampaignInfoMapper channelExtendCampaignInfoMapper;
+    @Resource
+    private ChannelExtendAdInfoMapper channelExtendAdInfoMapper;
+    @Resource
+    private ChannelExtendCreativityInfoMapper channelExtendCreativityInfoMapper;
+    @Autowired
+    private ElasticsearchRestTemplate elasticsearchRestTemplate;
+
+    @Autowired
+    private Configs configs;
+
+    /**
+     * 将数据刷新到Elasticsearch中。
+     * 该方法会分批从数据库中取出ChannelInfoPo对象，将其转换为ChannelInfoEo对象后，保存到Elasticsearch中。
+     *
+     * @param tenantId
+     * 租户ID，用于指定需要刷新数据的租户。
+     */
+    public void flushToEs(@TenantIdKey String tenantId) {
+<span class="nc" id="L85">        Long id = 0L;</span>
+        do {
+<span class="nc" id="L87">            List&lt;ChannelInfoPo&gt; channelInfoPos = channelInfoMapper.selectTop100ByIdGreater(id);</span>
+<span class="nc bnc" id="L88"
+      title="All 2 branches missed.">            if (CollectionUtils.isEmpty(channelInfoPos)) {</span>
+<span class="nc" id="L89">                break;</span>
+            }
+<span class="nc" id="L91">            id = channelInfoPos.get(channelInfoPos.size() - 1).getId();</span>
+<span class="nc" id="L92">            List&lt;ChannelInfoEo&gt; collect = channelInfoPos.stream().map(it -&gt; channelInfoConverter.poToEo(it)).collect(Collectors.toList());</span>
+<span class="nc" id="L93">            channelInfoRepository.saveAll(collect);</span>
+<span class="nc" id="L94">        } while (true);</span>
+<span class="nc" id="L95">    }</span>
+
+    /**
+     * 根据提供的租户ID，查询该租户下所有渠道信息。
+     *
+     * @param tenantId
+     * 租户ID，用于确定查询的租户范围。
+     * @return
+     * 返回一个渠道信息列表，包含指定租户下的所有渠道。
+     */
+    public List&lt;ChannelInfoPo&gt; idIn(@TenantIdKey String tenantId) {
+<span class="nc" id="L106">        List&lt;Long&gt; ids = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L107">        ids.add(1L);</span>
+<span class="nc" id="L108">        ids.add(2L);</span>
+<span class="nc" id="L109">        ids.add(3L);</span>
+<span class="nc" id="L110">        return channelInfoMapper.selectAllByIdIn(ids);</span>
+    }
+
+    /**
+     * 分页列出渠道信息，支持根据关键字搜索和排序。
+     *
+     * @param tenantId
+     * 租户ID，用于限定查询范围。
+     * @param pageNo
+     * 请求的页码，表示需要返回的页码。
+     * @param pageSize
+     * 每页显示的数量。
+     * @param keyword
+     * 搜索关键字，按照渠道名进行模糊搜索。
+     * @return
+     * 返回渠道信息的分页对象，包含当前页的渠道信息列表。
+     */
+    public Page&lt;ChannelInfoEo&gt; pageList(@TenantIdKey String tenantId, Integer pageNo, Integer pageSize, String keyword) {
+<span class="nc" id="L128">        List&lt;Pair&lt;String, SortOrder&gt;&gt; orderBy = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L129">        orderBy.add(Pair.of(&quot;level&quot;, SortOrder.DESC));</span>
+<span class="nc" id="L130">        orderBy.add(Pair.of(&quot;created_at&quot;, SortOrder.DESC));</span>
+<span class="nc" id="L131">        return channelInfoRepository.searchKeywordLikeByPage(PageRequest.of(pageNo - 1, pageSize), keyword, orderBy, &quot;name&quot;);</span>
+    }
+
+    /**
+     * 将渠道信息列表保存到Elasticsearch中。
+     *
+     * @param dtos
+     * 渠道信息的DTO（数据传输对象）列表，待保存到Elasticsearch的数据。
+     * @return
+     * 返回一个表示操作结果的对象，如果操作成功，则返回一个成功的Result对象。
+     * @throws CjjServerException
+     * 如果保存过程中发生异常，则抛出此异常，指示保存失败。
+     */
+    public Result saveChannelToEs(List&lt;ChannelInfoDto&gt; dtos){
+        try {
+<span class="fc" id="L146">            List&lt;ChannelInfoEo&gt; eos = dtos.stream().map(it -&gt; channelInfoConverter.dtoToEo(it)).collect(Collectors.toList());</span>
+<span class="fc" id="L147">            channelInfoRepository.saveAll(eos);</span>
+<span class="nc" id="L148">        }catch (Exception e){</span>
+<span class="nc" id="L149">            log.error(&quot;保存失败渠道信息至es失败-&gt;&quot;,e);</span>
+<span class="nc" id="L150">            throw new CjjServerException(500,&quot;保存失败渠道信息失败&quot;);</span>
+<span class="fc" id="L151">        }</span>
+<span class="fc" id="L152">        return Result.success();</span>
+    }
+
+    /**
+     * 根据渠道ID列表获取渠道信息列表。
+     *
+     * @param channelInfoQry
+     * 包含需要查询的渠道ID列表的查询对象。
+     * @return
+     * 返回渠道信息列表的结果对象，其中包含查询到的渠道信息列表和状态信息。
+     */
+    public Result&lt;List&lt;ChannelInfoDto&gt;&gt; getChannelByIds(ChannelInfoQry channelInfoQry){
+<span class="nc" id="L164">        Iterable&lt;ChannelInfoEo&gt; eos = channelInfoRepository.findAllById(channelInfoQry.getIds());</span>
+<span class="nc" id="L165">        List&lt;ChannelInfoEo&gt; channelInfoEos = Lists.newArrayList(eos);</span>
+<span class="nc" id="L166">        List&lt;ChannelInfoDto&gt; dtoList = Lists.newArrayList();</span>
+
+<span class="nc bnc" id="L168" title="All 4 branches missed.">        if (CollectionUtils.isEmpty(channelInfoEos) || StringUtils.isBlank(channelInfoEos.get(0).getMediaId())){</span>
+<span class="nc bnc" id="L169"
+      title="All 2 branches missed.">            for (Long id : channelInfoQry.getIds()) {</span>
+<span class="nc" id="L170">                Result&lt;ChannelInfoDto&gt; channelInfo = this.getChannelInfo(ChannelInfoQry.builder()</span>
+<span class="nc" id="L171">                        .id(id)</span>
+<span class="nc" id="L172">                        .build());</span>
+<span class="nc" id="L173">                dtoList.add(channelInfo.getData());</span>
+<span class="nc" id="L174">            }</span>
+        }else {
+<span class="nc" id="L176">            dtoList = channelInfoEos.stream().map(channel -&gt; channelInfoConverter.eoToDto(channel)).collect(Collectors.toList());</span>
+        }
+
+<span class="nc" id="L179">        return Result.success(dtoList,&quot;success&quot;);</span>
+    }
+
+    /**
+     * 获取渠道信息
+     *
+     * @param channelInfoQry
+     * 包含渠道查询条件的对象，主要为渠道ID
+     * @return
+     * 返回渠道信息的结果对象，其中包含转换后的渠道信息DTO（数据传输对象）
+     */
+    public Result&lt;ChannelInfoDto&gt; getChannelInfo(ChannelInfoQry channelInfoQry){
+<span class="nc"
+      id="L191">        ChannelInfoPo channelInfoPo = channelInfoMapper.selectById(channelInfoQry.getId());</span>
+<span class="nc" id="L192">        ChannelInfoDto channelInfoDto = channelInfoConverter.poToDto(channelInfoPo);</span>
+<span class="nc bnc" id="L193" title="All 2 branches missed.">        if (channelInfoPo!=null){</span>
+<span class="nc" id="L194">            getExtendInfo(channelInfoPo,channelInfoDto);</span>
+        }
+<span class="nc" id="L196">        return Result.success(channelInfoDto);</span>
+    }
+
+
+    /**
+     * 根据条件获取频道信息。
+     *
+     * @param req
+     * 包含查询条件的请求对象，其中包含了是否使用ES进行查询的标志。
+     * @return
+     * 返回一个结果对象，包含查询到的频道信息列表。如果使用ES查询，则返回ES查询的结果；否则，返回MySQL查询的结果。
+     */
+    public Result&lt;List&lt;ChannelInfoDto&gt;&gt; getChannelInfoByCondition(GetChannelInfoByCondition req){
+<span class="fc bfc" id="L209" title="All 2 branches covered.">        if (configs.getTenantSupportConf().getTenantUseEs().contains(ContextUtil.getTenant())){</span>
+<span class="fc" id="L210">            return queryEsByCondition(req);</span>
+        }
+<span class="fc" id="L212">        return queryMysqlByCondition(req);</span>
+    }
+
+    /**
+     * 根据条件查询ES渠道信息。
+     * @param req
+     * 包含查询条件的请求对象，可能包括父渠道ID、搜索关键字和级别等信息。
+     * @return
+     * 返回渠道信息的结果，如果成功找到渠道信息，则返回Result.success，否则返回Result.fail。
+     */
+    public Result&lt;List&lt;ChannelInfoDto&gt;&gt; queryEsByCondition(GetChannelInfoByCondition req){
+        //通过渠道id列表查询
+<span class="fc" id="L224">        List&lt;ChannelInfoEo&gt; channelInfoEos = new ArrayList();</span>
+<span class="fc bfc" id="L225" title="All 2 branches covered.">        if(CollectionUtils.isNotEmpty(req.getChannelIds())){</span>
+<span class="fc" id="L226">            channelInfoEos = channelInfoRepository.findByIdIn(req.getChannelIds());</span>
+            // 从扩展信息中获取详细信息并填充到渠道信息中
+<span class="fc" id="L228">            this.getDetailFromExtendInfo(channelInfoEos);</span>
+            // 将查询到的渠道信息转换为DTO格式，并返回成功结果
+<span class="fc" id="L230">            return Result.success(channelInfoEos.stream().map(channelInfoEo-&gt;channelInfoConverter.eoToDto(channelInfoEo)).collect(Collectors.toList()));</span>
+        }
+        //根据parentId查询渠道信息
+<span class="fc bfc" id="L233" title="All 2 branches covered.">        if (Objects.nonNull(req.getParentId())){</span>
+<span class="fc" id="L234">            ChannelInfoEo parentChannel = channelInfoRepository.findChannelInfoEoById(req.getParentId());</span>
+<span class="pc bpc" id="L235" title="1 of 2 branches missed.">            if (Objects.isNull(parentChannel)){</span>
+<span class="nc" id="L236">                return Result.fail(500,&quot;未找到该父级渠道&quot;);</span>
+            }
+
+<span class="fc" id="L239">            List&lt;ChannelInfoEo&gt; channelInfoPoListParentId = channelInfoRepository.findByParentUuid(parentChannel.getUuid());</span>
+<span class="pc bpc" id="L240"
+      title="1 of 2 branches missed.">            if (CollectionUtils.isEmpty(channelInfoEos)){</span>
+<span class="fc" id="L241">                channelInfoEos.addAll(channelInfoPoListParentId);</span>
+            }
+        }
+        //名称模糊匹配或者媒体ID精准搜索
+<span class="fc bfc" id="L245"
+      title="All 2 branches covered.">        if (StringUtils.isNotBlank(req.getSearchKey())){</span>
+<span class="fc" id="L246">            List&lt;ChannelInfoEo&gt; channelInfoEoListName = new ArrayList&lt;&gt;();</span>
+
+<span class="fc" id="L248">            BoolQueryBuilder boolQueryBuilder = QueryBuilders.boolQuery();</span>
+<span class="pc bpc" id="L249" title="1 of 2 branches missed.">            if (StringUtils.isNotBlank(req.getSearchKey())){</span>
+<span class="fc" id="L250">                boolQueryBuilder.should(QueryBuilders.wildcardQuery(&quot;name.keyword&quot;,&quot;*&quot;+req.getSearchKey()+&quot;*&quot;));</span>
+<span class="fc" id="L251">                boolQueryBuilder.should(QueryBuilders.matchQuery(&quot;media_id&quot;,req.getSearchKey()));</span>
+            }
+<span class="fc" id="L253">            NativeSearchQueryBuilder nativeSearchQueryBuilder = new NativeSearchQueryBuilder();</span>
+<span class="fc" id="L254">            nativeSearchQueryBuilder.withQuery(boolQueryBuilder);</span>
+<span class="fc" id="L255">            SearchHits&lt;ChannelInfoEo&gt; searchHits = elasticsearchRestTemplate.search(nativeSearchQueryBuilder.build(), ChannelInfoEo.class);</span>
+<span class="pc bpc" id="L256"
+      title="1 of 2 branches missed.">            if (searchHits.getTotalHits() &gt;= 0) {</span>
+<span class="fc" id="L257">                channelInfoEoListName = searchHits.stream().map(SearchHit::getContent).collect(toList());</span>
+<span class="pc bpc" id="L258"
+      title="1 of 2 branches missed.">                if (Objects.nonNull(req.getLevel())){</span>
+<span class="fc" id="L259">                    channelInfoEoListName = channelInfoEoListName.stream().filter(item -&gt; item.getLevel().equals(Byte.valueOf(String.valueOf(req.getLevel())))).collect(toList());</span>
+                }
+            }
+//            List&lt;ChannelInfoEo&gt; channelInfoEoListName = channelInfoRepository.findByNameLikeOrMediaIdAndLevel(req.getSearchKey(),req.getSearchKey(),req.getLevel());
+//            List&lt;ChannelInfoEo&gt; channelInfoEoListName = channelInfoRepository.findByNameLike(req.getSearchKey());
+//            if (CollectionUtils.isEmpty(channelInfoEoListName)){
+//                channelInfoEoListName = channelInfoRepository.findByMediaId(req.getSearchKey());
+//            }
+<span class="pc bpc" id="L267"
+      title="1 of 2 branches missed.">            if (CollectionUtils.isEmpty(channelInfoEos)){</span>
+<span class="fc" id="L268">                channelInfoEos.addAll(channelInfoEoListName);</span>
+            }else {
+<span class="nc" id="L270">                Map&lt;Long, ChannelInfoEo&gt; map = channelInfoEoListName.stream().collect(Collectors.toMap(ChannelInfoEo::getId, Function.identity()));</span>
+
+<span class="nc bnc" id="L272" title="All 2 branches missed.">                channelInfoEos = channelInfoEos.stream().filter(item -&gt; null != map.get(item.getId())).collect(toList());</span>
+<span class="nc bnc" id="L273" title="All 2 branches missed.">                if (CollectionUtils.isEmpty(channelInfoEos)) {</span>
+<span class="nc" id="L274">                    return Result.success(Collections.emptyList());</span>
+                }
+            }
+        }
+<span class="fc" id="L278">        this.getDetailFromExtendInfo(channelInfoEos);</span>
+<span class="fc" id="L279">        return Result.success(channelInfoEos.stream().map(channelInfoEo-&gt;channelInfoConverter.eoToDto(channelInfoEo)).collect(Collectors.toList()));</span>
+    }
+
+    /**
+     * 根据条件查询MySQL中的渠道信息。
+     *
+     * @param req
+     * 包含查询条件的请求对象，可能包括渠道ID列表、父渠道ID、搜索关键字、租户ID和租户代码以及渠道级别。
+     * @return
+     * 返回渠道信息的查询结果，包含符合条件的渠道信息列表。
+     */
+    private Result&lt;List&lt;ChannelInfoDto&gt;&gt; queryMysqlByCondition(GetChannelInfoByCondition req){
+        //通过渠道id列表查询
+<span class="pc bpc" id="L292" title="1 of 2 branches missed.">        if (CollectionUtils.isNotEmpty(req.getChannelIds())) {</span>
+<span class="fc" id="L293">            Condition&lt;ChannelInfoPo&gt; condition1 = new Condition&lt;&gt;(ChannelInfoPo.class);</span>
+<span class="fc" id="L294">            condition1.and().andIn(&quot;id&quot;, req.getChannelIds());</span>
+<span class="pc bpc" id="L295" title="1 of 2 branches missed.">            if (StringUtils.isNotBlank(req.getTenantId())) {</span>
+<span class="nc bnc" id="L296" title="All 2 branches missed.">                if (!configs.getTenantSupportConf().getTenantChannelDataSync().contains(req.getTenantId())) {</span>
+<span class="nc"
+      id="L297">                    condition1.and().andEqual(&quot;tenant_id&quot;, req.getTenantId());</span>
+                }
+            }
+<span class="pc bpc" id="L300" title="1 of 2 branches missed.">            if (StringUtils.isNotBlank(req.getTenantCode())) {</span>
+<span class="nc bnc" id="L301" title="All 2 branches missed.">                if (!configs.getTenantSupportConf().getTenantChannelDataSync().contains(req.getTenantCode())) {</span>
+<span class="nc"
+      id="L302">                    condition1.and().andEqual(&quot;tenant_code&quot;, req.getTenantCode());</span>
+                }
+            }
+<span class="pc bpc" id="L305" title="1 of 2 branches missed.">            if (req.getLevel() != null) {</span>
+<span class="nc" id="L306">                condition1.and().andEqual(&quot;level&quot;, req.getLevel());</span>
+            }
+<span class="fc" id="L308">            List&lt;ChannelInfoPo&gt; channelInfoPoListIds = channelInfoMapper.findAllByCondition(condition1);</span>
+<span class="fc" id="L309">            List&lt;ChannelInfoDto&gt; result = new ArrayList();</span>
+<span class="fc" id="L310">            channelInfoPoListIds.forEach(channelInfoPo -&gt; {</span>
+<span class="fc"
+      id="L311">                ChannelInfoDto channelInfoDto = channelInfoConverter.poToDto(channelInfoPo);</span>
+<span class="fc" id="L312">                getExtendInfo(channelInfoPo,channelInfoDto);</span>
+<span class="fc" id="L313">                result.add(channelInfoDto);</span>
+<span class="fc" id="L314">            });</span>
+
+<span class="fc" id="L316">            return Result.success(result);</span>
+        }
+
+<span class="nc" id="L319">        List&lt;ChannelInfoPo&gt; intersection = new ArrayList&lt;&gt;();</span>
+        //根据parentId查询渠道信息
+<span class="nc bnc" id="L321" title="All 2 branches missed.">        if (null != req.getParentId()) {</span>
+<span class="nc" id="L322">            ChannelInfoPo channelInfoPo = channelInfoMapper.findByPrimaryKey(req.getParentId());</span>
+<span class="nc bnc" id="L323" title="All 2 branches missed.">            if (null != channelInfoPo) {</span>
+<span class="nc" id="L324">                Condition&lt;ChannelInfoPo&gt; condition = new Condition&lt;&gt;(ChannelInfoPo.class);</span>
+<span class="nc"
+      id="L325">                condition.and().andEqual(&quot;parent_uuid&quot;, channelInfoPo.getUuid());</span>
+<span class="nc" id="L326">                List&lt;ChannelInfoPo&gt; channelInfoPoListParentId = channelInfoMapper.findAllByCondition(condition);</span>
+<span class="nc bnc" id="L327" title="All 2 branches missed.">                if (CollectionUtils.isNotEmpty(channelInfoPoListParentId)) {</span>
+<span class="nc bnc" id="L328" title="All 2 branches missed.">                    if (CollectionUtils.isEmpty(intersection)) {</span>
+<span class="nc" id="L329">                        intersection.addAll(channelInfoPoListParentId);</span>
+                    } else {
+<span class="nc" id="L331">                        intersection = intersection.stream().filter(item -&gt; channelInfoPoListParentId.contains(item)).collect(toList());</span>
+                    }
+                }
+            }
+        }
+        //名称模糊匹配
+<span class="nc bnc" id="L337"
+      title="All 2 branches missed.">        if (StringUtils.isNotEmpty(req.getSearchKey())) {</span>
+<span class="nc" id="L338">            Condition&lt;ChannelInfoPo&gt; condition = new Condition&lt;&gt;(ChannelInfoPo.class);</span>
+<span class="nc" id="L339">            condition.and().andLike(&quot;name&quot;, &quot;%&quot; + req.getSearchKey() + &quot;%&quot;);</span>
+<span class="nc bnc" id="L340" title="All 2 branches missed.">            if (StringUtils.isNotBlank(req.getTenantId())) {</span>
+<span class="nc bnc" id="L341" title="All 2 branches missed.">                if (!configs.getTenantSupportConf().getTenantChannelDataSync().contains(req.getTenantId())) {</span>
+<span class="nc"
+      id="L342">                    condition.and().andEqual(&quot;tenant_id&quot;, req.getTenantId());</span>
+                }
+            }
+<span class="nc bnc" id="L345" title="All 2 branches missed.">            if (StringUtils.isNotBlank(req.getTenantCode())) {</span>
+<span class="nc bnc" id="L346" title="All 2 branches missed.">                if (!configs.getTenantSupportConf().getTenantChannelDataSync().contains(req.getTenantCode())) {</span>
+<span class="nc"
+      id="L347">                    condition.and().andEqual(&quot;tenant_code&quot;, req.getTenantCode());</span>
+                }
+            }
+<span class="nc bnc" id="L350" title="All 2 branches missed.">            if (req.getLevel() != null) {</span>
+<span class="nc" id="L351">                condition.and().andEqual(&quot;level&quot;, req.getLevel());</span>
+            }
+<span class="nc" id="L353">            List&lt;ChannelInfoPo&gt; channelInfoPoListName = channelInfoMapper.findAllByCondition(condition);</span>
+<span class="nc bnc" id="L354" title="All 2 branches missed.">            if (CollectionUtils.isNotEmpty(channelInfoPoListName)) {</span>
+<span class="nc bnc" id="L355" title="All 2 branches missed.">                if (CollectionUtils.isEmpty(intersection)) {</span>
+<span class="nc" id="L356">                    intersection.addAll(channelInfoPoListName);</span>
+                } else {
+<span class="nc" id="L358">                    Map&lt;Long, ChannelInfoPo&gt; map = channelInfoPoListName.stream().collect(Collectors.toMap(ChannelInfoPo::getId, Function.identity()));</span>
+
+<span class="nc bnc" id="L360" title="All 2 branches missed.">                    intersection = intersection.stream().filter(item -&gt; null != map.get(item.getId())).collect(toList());</span>
+<span class="nc bnc" id="L361" title="All 2 branches missed.">                    if (CollectionUtils.isEmpty(intersection)) {</span>
+<span class="nc" id="L362">                        return null;</span>
+                    }
+                }
+            }
+        }
+<span class="nc" id="L367">        List&lt;ChannelInfoDto&gt; result = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L368">        intersection.forEach(channelInfoPo -&gt; {</span>
+<span class="nc"
+      id="L369">            ChannelInfoDto channelInfoDto = channelInfoConverter.poToDto(channelInfoPo);</span>
+<span class="nc" id="L370">            getExtendInfo(channelInfoPo,channelInfoDto);</span>
+<span class="nc" id="L371">            result.add(channelInfoDto);</span>
+<span class="nc" id="L372">        });</span>
+
+<span class="nc" id="L374">        return Result.success(result);</span>
+    }
+
+    /**
+     * 获取扩展信息。
+     * 根据渠道信息中的扩展类型，查询并设置相应的扩展信息到渠道信息DTO中。
+     *
+     * @param channelInfoPo 渠道信息持久化对象，包含需要查询扩展信息的渠道ID和扩展类型。
+     * @param channelInfoDTO 渠道信息传输对象，用于接收查询到的扩展信息。
+     */
+    private void getExtendInfo(ChannelInfoPo channelInfoPo,ChannelInfoDto channelInfoDTO){
+        // 如果扩展类型不为空，则根据扩展类型查询不同的扩展信息
+<span class="fc bfc" id="L386" title="All 2 branches covered.">        if (StringUtils.isNotBlank(channelInfoPo.getExtendType())){</span>
+<span class="pc bpc" id="L387"
+      title="5 of 6 branches missed.">            switch (channelInfoPo.getExtendType()){</span>
+                case &quot;ACCOUNT&quot;:
+                    // 根据渠道ID查询账户扩展信息
+<span class="fc" id="L390">                    List&lt;ChannelExtendAccountInfoPo&gt; channelExtendAccountInfoPos = channelExtendAccountInfoMapper.selectAccountInfoListByIds(AccountInfoQry.builder()</span>
+<span class="fc"
+      id="L391">                            .ids(Collections.singletonList(channelInfoPo.getExtendId()))</span>
+<span class="fc" id="L392">                            .build());</span>
+                    // 如果查询结果为空，则跳出当前流程
+<span class="pc bpc" id="L394" title="1 of 2 branches missed.">                    if (CollectionUtils.isEmpty(channelExtendAccountInfoPos)){</span>
+<span class="nc" id="L395">                        break;</span>
+                    }
+                    // 设置账户相关的扩展信息到DTO中
+<span class="fc" id="L398">                    ChannelExtendAccountInfoPo accountInfo = channelExtendAccountInfoPos.get(0);</span>
+<span class="fc" id="L399">                    JSONObject accountExtendInfo = JSONObject.parseObject(accountInfo.getExtendInfo());</span>
+<span class="fc" id="L400">                    channelInfoDTO.setMediaId(accountInfo.getMediaId());</span>
+<span class="fc" id="L401">                    channelInfoDTO.setMediaCode(accountInfo.getMediaCode());</span>
+<span class="fc" id="L402">                    channelInfoDTO.setStatus(getMapping(accountInfo.getMediaCode(),accountInfo.getStatus()));</span>
+<span class="fc" id="L403">                    channelInfoDTO.setBudget(accountInfo.getBudget());</span>
+<span class="fc" id="L404">                    channelInfoDTO.setBudgetMode(getMapping(accountInfo.getMediaCode(),accountExtendInfo.getString(&quot;budget_mode&quot;)));</span>
+<span class="fc" id="L405">                    channelInfoDTO.setBalance(accountInfo.getBalance());</span>
+<span class="fc" id="L406">                    break;</span>
+                case &quot;TRACK&quot;:
+<span class="nc" id="L408">                    break;</span>
+                case &quot;CAMPAIGN&quot;:
+                    // 根据营销活动ID查询营销活动扩展信息
+<span class="nc" id="L411">                    ChannelExtendCampaignInfoPo campaignInfo = channelExtendCampaignInfoMapper.selectById(channelInfoPo.getExtendId());</span>
+                    // 如果查询结果不为空，则解析并设置营销活动相关的扩展信息到DTO中
+<span class="nc bnc" id="L413" title="All 2 branches missed.">                    if (campaignInfo != null) {</span>
+<span class="nc" id="L414">                        JSONObject camExtendInfo = JSONObject.parseObject(campaignInfo.getExtendInfo());</span>
+<span class="nc" id="L415">                        channelInfoDTO.setMediaId(campaignInfo.getMediaId());</span>
+<span class="nc" id="L416">                        channelInfoDTO.setMediaCode(campaignInfo.getMediaCode());</span>
+<span class="nc" id="L417">                        channelInfoDTO.setStatus(getMapping(campaignInfo.getMediaCode(), campaignInfo.getStatus()));</span>
+<span class="nc" id="L418">                        getDetailExtendInfo(channelInfoDTO,camExtendInfo);</span>
+<span class="nc" id="L419">                    }</span>
+                    break;
+                case &quot;AD&quot;:
+                    // 根据广告ID查询广告扩展信息
+<span class="nc" id="L423">                    ChannelExtendAdInfoPo adInfo = channelExtendAdInfoMapper.selectById(channelInfoPo.getExtendId());</span>
+                    // 如果查询结果不为空，则解析并设置广告相关的扩展信息到DTO中
+<span class="nc bnc" id="L425" title="All 2 branches missed.">                    if (adInfo!=null) {</span>
+<span class="nc" id="L426">                        JSONObject extendInfo = JSONObject.parseObject(adInfo.getExtendInfo());</span>
+<span class="nc" id="L427">                        channelInfoDTO.setMediaId(adInfo.getMediaId());</span>
+<span class="nc" id="L428">                        channelInfoDTO.setMediaCode(adInfo.getMediaCode());</span>
+<span class="nc" id="L429">                        channelInfoDTO.setStatus(getMapping(adInfo.getMediaCode(), adInfo.getStatus()));</span>
+<span class="nc" id="L430">                        getDetailExtendInfo(channelInfoDTO,extendInfo);</span>
+<span class="nc" id="L431">                    }</span>
+                    break;
+                case &quot;CREATIVITY&quot;:
+                    // 根据创意ID查询创意扩展信息
+<span class="nc" id="L435">                    ChannelExtendCreativityInfoPo creativityInfo = channelExtendCreativityInfoMapper.selectById(channelInfoPo.getExtendId());</span>
+                    // 如果查询结果不为空，则设置创意相关的扩展信息到DTO中
+<span class="nc bnc" id="L437" title="All 2 branches missed.">                    if (creativityInfo != null) {</span>
+<span class="nc" id="L438">                        channelInfoDTO.setMediaId(creativityInfo.getMediaId());</span>
+<span class="nc" id="L439">                        channelInfoDTO.setMediaCode(creativityInfo.getMediaCode());</span>
+<span class="nc" id="L440">                        channelInfoDTO.setStatus(getMapping(creativityInfo.getMediaCode(), creativityInfo.getStatus()));</span>
+                    }
+                    break;
+                default:
+                    break;
+            }
+        }
+<span class="fc" id="L447">    }</span>
+
+    /**
+     * 获取详细扩展信息并设置到ChannelInfoDto对象中。
+     * 该方法主要处理预算（budget）和出价（cpa_bid）信息的获取与转换，将元单位转换为厘单位。
+     *
+     * @param channelInfoDTO ChannelInfoDto对象，用于接收并存储从扩展信息中提取的数据。
+     * @param extendInfo 包含预算和出价等扩展信息的JSONObject对象。
+     */
+    private void getDetailExtendInfo(ChannelInfoDto channelInfoDTO,JSONObject extendInfo){
+<span class="nc bnc" id="L457" title="All 2 branches missed.">        if (!configs.getChannelSupportFieldConf().getMediaCodeSupportList().contains(channelInfoDTO.getMediaCode())){</span>
+<span class="nc" id="L458">            return;</span>
+        }
+        //乘以1000主要是将元转化为厘
+<span class="nc bnc" id="L461" title="All 2 branches missed.">        if (StringUtils.isNotBlank(extendInfo.getString(&quot;budget&quot;))){</span>
+<span class="nc" id="L462">            channelInfoDTO.setBudget(String.valueOf(extendInfo.getInteger(&quot;budget&quot;) * 1000));</span>
+<span class="nc bnc" id="L463" title="All 2 branches missed.">        } else if (StringUtils.isNotBlank(extendInfo.getJSONObject(&quot;data&quot;).getString(&quot;budget&quot;))){</span>
+<span class="nc" id="L464">            channelInfoDTO.setBudget(String.valueOf(extendInfo.getJSONObject(&quot;data&quot;).getInteger(&quot;budget&quot;) * 1000));</span>
+        }
+        // 设置预算模式
+<span class="nc bnc" id="L467" title="All 2 branches missed.">        if (StringUtils.isNotBlank(extendInfo.getString(&quot;budget_mode&quot;))){</span>
+<span class="nc" id="L468">            channelInfoDTO.setBudgetMode(getMapping(channelInfoDTO.getMediaCode(),extendInfo.getString(&quot;budget_mode&quot;)));</span>
+        }
+        // 将出价从元单位转换为厘单位
+<span class="nc bnc" id="L471" title="All 2 branches missed.">        if (StringUtils.isNotBlank(extendInfo.getString(&quot;cpa_bid&quot;))){</span>
+<span class="nc" id="L472">            channelInfoDTO.setBid(String.valueOf(extendInfo.getInteger(&quot;cpa_bid&quot;) * 1000));</span>
+<span class="nc bnc" id="L473" title="All 2 branches missed.">        }else if (StringUtils.isNotBlank(extendInfo.getJSONObject(&quot;data&quot;).getString(&quot;cpa_bid&quot;))){</span>
+<span class="nc" id="L474">            channelInfoDTO.setBid(String.valueOf(extendInfo.getJSONObject(&quot;data&quot;).getInteger(&quot;cpa_bid&quot;) * 1000));</span>
+        }
+
+<span class="nc" id="L477">    }</span>
+
+    /**
+     * 通过ES获取详细扩展信息
+     * @param channelInfoDTO 渠道信息数据传输对象，用于存储从ES获取的详细扩展信息
+     * @param extendInfo ES中获取的原始扩展信息JSON对象
+     */
+    private void getDetailExtendInfoByEs(ChannelInfoEo channelInfoDTO,JSONObject extendInfo){
+<span class="fc bfc" id="L485" title="All 2 branches covered.">        if (!configs.getChannelSupportFieldConf().getMediaCodeSupportList().contains(channelInfoDTO.getMediaCode())){</span>
+<span class="fc" id="L486">            return;</span>
+        }
+        //乘以1000主要是将元转化为厘
+<span class="fc bfc" id="L489" title="All 2 branches covered.">        if (StringUtils.isNotBlank(extendInfo.getString(&quot;budget&quot;))){</span>
+<span class="fc" id="L490">            channelInfoDTO.setBudget(String.valueOf(extendInfo.getInteger(&quot;budget&quot;) * 1000));</span>
+<span class="pc bpc" id="L491" title="1 of 2 branches missed.">        } else if (StringUtils.isNotBlank(extendInfo.getJSONObject(&quot;data&quot;).getString(&quot;budget&quot;))){</span>
+<span class="nc" id="L492">            channelInfoDTO.setBudget(String.valueOf(extendInfo.getJSONObject(&quot;data&quot;).getInteger(&quot;budget&quot;) * 1000));</span>
+        }
+        // 设置预算模式
+<span class="fc bfc" id="L495" title="All 2 branches covered.">        if (StringUtils.isNotBlank(extendInfo.getString(&quot;budget_mode&quot;))){</span>
+<span class="fc" id="L496">            channelInfoDTO.setBudgetMode(getMapping(channelInfoDTO.getMediaCode(),extendInfo.getString(&quot;budget_mode&quot;)));</span>
+        }
+        // 将出价从元单位转换为厘单位
+<span class="fc bfc" id="L499" title="All 2 branches covered.">        if (StringUtils.isNotBlank(extendInfo.getString(&quot;cpa_bid&quot;))){</span>
+<span class="fc" id="L500">            channelInfoDTO.setBid(String.valueOf(extendInfo.getInteger(&quot;cpa_bid&quot;) * 1000));</span>
+<span class="fc bfc" id="L501" title="All 2 branches covered.">        }else if (StringUtils.isNotBlank(extendInfo.getJSONObject(&quot;data&quot;).getString(&quot;cpa_bid&quot;))){</span>
+<span class="fc" id="L502">            channelInfoDTO.setBid(String.valueOf(extendInfo.getJSONObject(&quot;data&quot;).getInteger(&quot;cpa_bid&quot;) * 1000));</span>
+        }
+
+<span class="fc" id="L505">    }</span>
+
+    /**
+     * 从扩展信息中获取详细信息。
+     * 遍历渠道信息列表，根据不同的扩展类型（ACCOUNT, TRACK, AD, CAMPAIGN, CREATIVITY等），
+     * 对渠道信息对象进行不同的处理，如设置预算、预算模式和出价等。
+     *
+     * @param channelInfoEos
+     * 渠道信息实体列表，包含各个渠道的详细信息及扩展信息。
+     */
+    private void getDetailFromExtendInfo(List&lt;ChannelInfoEo&gt; channelInfoEos){
+<span class="fc bfc" id="L516" title="All 2 branches covered.">        for (ChannelInfoEo channelInfoEo : channelInfoEos) {</span>
+            //去除没有扩展信息的渠道
+<span class="fc bfc" id="L518" title="All 2 branches covered.">            if (StringUtils.isBlank(channelInfoEo.getExtendType()) ){</span>
+<span class="fc" id="L519">                continue;</span>
+            }
+<span class="fc" id="L521">            channelInfoEo.setStatus(getMapping(channelInfoEo.getMediaCode(),channelInfoEo.getStatus()));</span>
+<span class="pc bpc" id="L522"
+      title="2 of 6 branches missed.">            switch (channelInfoEo.getExtendType()){</span>
+                case &quot;ACCOUNT&quot;:
+<span class="fc" id="L524">                    JSONObject accountExtendInfo = JSONObject.parseObject(channelInfoEo.getAccountExtendInfo());</span>
+<span class="fc bfc" id="L525"
+      title="All 2 branches covered.">                    if (accountExtendInfo != null) {</span>
+<span class="fc" id="L526">                        channelInfoEo.setBudgetMode(getMapping(channelInfoEo.getMediaCode(),accountExtendInfo.getString(&quot;budget_mode&quot;)));</span>
+                    }
+                    break;
+                case &quot;TRACK&quot;:
+<span class="nc" id="L530">                    break;</span>
+                case &quot;CAMPAIGN&quot;:
+<span class="fc" id="L532">                    JSONObject camExtendInfo = JSONObject.parseObject(channelInfoEo.getCampaignExtendInfo());</span>
+<span class="pc bpc" id="L533" title="1 of 4 branches missed.">                    if (camExtendInfo != null &amp;&amp; camExtendInfo.getJSONObject(&quot;data&quot;) != null) {</span>
+<span class="fc" id="L534">                        getDetailExtendInfoByEs(channelInfoEo,camExtendInfo);</span>
+                    }
+                    break;
+                case &quot;AD&quot;:
+<span class="fc" id="L538">                    JSONObject extendInfo = JSONObject.parseObject(channelInfoEo.getAdExtendInfo());</span>
+<span class="pc bpc" id="L539" title="1 of 4 branches missed.">                    if (extendInfo!=null &amp;&amp; extendInfo.getJSONObject(&quot;data&quot;) != null) {</span>
+<span class="fc" id="L540">                        getDetailExtendInfoByEs(channelInfoEo,extendInfo);</span>
+                    }
+                    break;
+                case &quot;CREATIVITY&quot;:
+<span class="fc" id="L544">                    break;</span>
+                default:
+                    break;
+            }
+<span class="fc" id="L548">        }</span>
+<span class="fc" id="L549">    }</span>
+
+    /**
+     * 获取渠道扩展信息映射关系
+     * @param mediaCode
+     * @param mapping
+     * @return
+     */
+    private String getMapping(String mediaCode,String mapping){
+<span class="fc bfc" id="L558" title="All 2 branches covered.">        if (!configs.getChannelSupportFieldConf().getMediaCodeSupportList().contains(mediaCode)){</span>
+<span class="fc" id="L559">            return null;</span>
+        }
+<span class="fc bfc" id="L561" title="All 2 branches covered.">        if (Objects.nonNull(configs.getChannelMappingConf().get(mediaCode))){</span>
+            //获取状态映射
+<span class="pc bpc" id="L563" title="1 of 2 branches missed.">            if (Objects.nonNull(configs.getChannelMappingConf().get(mediaCode).getStatusMap())</span>
+<span class="fc bfc" id="L564" title="All 2 branches covered.">                    &amp;&amp; StringUtils.isNotBlank(configs.getChannelMappingConf().get(mediaCode).getStatusMap().get(mapping))){</span>
+<span class="fc" id="L565">                return configs.getChannelMappingConf().get(mediaCode).getStatusMap().get(mapping);</span>
+            }
+            //获取预算模式映射
+<span class="pc bpc" id="L568" title="1 of 2 branches missed.">            if (Objects.nonNull(configs.getChannelMappingConf().get(mediaCode).getBudgetModeMap())</span>
+<span class="fc bfc" id="L569" title="All 2 branches covered.">                    &amp;&amp; StringUtils.isNotBlank(configs.getChannelMappingConf().get(mediaCode).getBudgetModeMap().get(mapping))){</span>
+<span class="fc" id="L570">                return configs.getChannelMappingConf().get(mediaCode).getBudgetModeMap().get(mapping);</span>
+            }
+        }
+<span class="fc" id="L573">        return &quot;--&quot;;</span>
+    }
+
+    private void useQueryBuilder(GetChannelInfoByCondition req){
+<span class="nc" id="L577">        BoolQueryBuilder boolQueryBuilder = QueryBuilders.boolQuery();</span>
+<span class="nc" id="L578">        BoolQueryBuilder orBoolQueryBuilder = QueryBuilders.boolQuery();</span>
+<span class="nc" id="L579">        ChannelInfoEo parentChannel = channelInfoRepository.findChannelInfoEoById(req.getParentId());</span>
+<span class="nc bnc" id="L580" title="All 2 branches missed.">        if (Objects.isNull(parentChannel)){</span>
+<span class="nc" id="L581">            return;</span>
+        }
+<span class="nc bnc" id="L583" title="All 2 branches missed.">        if (StringUtils.isNotBlank(parentChannel.getUuid())){</span>
+<span class="nc" id="L584">            boolQueryBuilder.must(QueryBuilders.termQuery(&quot;parent_uuid&quot;,parentChannel.getUuid()));</span>
+        }
+<span class="nc bnc" id="L586"
+      title="All 2 branches missed.">        if (StringUtils.isNotBlank(req.getSearchKey())){</span>
+<span class="nc" id="L587">            orBoolQueryBuilder.should(QueryBuilders.wildcardQuery(&quot;name.keyword&quot;,&quot;*&quot;+req.getSearchKey()+&quot;*&quot;));</span>
+<span class="nc" id="L588">            orBoolQueryBuilder.should(QueryBuilders.matchQuery(&quot;media_id&quot;,req.getSearchKey()));</span>
+//                boolQueryBuilder.must(orBoolQueryBuilder);
+        }
+<span class="nc bnc" id="L591" title="All 2 branches missed.">        if (req.getLevel() != null){</span>
+<span class="nc" id="L592">            boolQueryBuilder.must(QueryBuilders.matchQuery(&quot;level&quot;,req.getLevel()));</span>
+        }
+<span class="nc"
+      id="L594">        NativeSearchQueryBuilder nativeSearchQueryBuilder = new NativeSearchQueryBuilder();</span>
+<span class="nc" id="L595">        nativeSearchQueryBuilder.withQuery(boolQueryBuilder);</span>
+<span class="nc" id="L596">        SearchHits&lt;ChannelInfoEo&gt; searchHits = elasticsearchRestTemplate.search(nativeSearchQueryBuilder.build(), ChannelInfoEo.class);</span>
+<span class="nc bnc" id="L597" title="All 2 branches missed.">        if (searchHits.getTotalHits() &lt;= 0) {</span>
+<span class="nc" id="L598">            return;</span>
+        }
+<span class="nc" id="L600">        List&lt;ChannelInfoEo&gt; channelInfoEos = searchHits.stream().map(SearchHit::getContent).collect(toList());</span>
+<span class="nc" id="L601">    }</span>
+}
+</pre>
+<div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.5.201910111838</span>
+</div>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.htestengine.mapper.CaseInfoMapper">
+    <resultMap id="caseInfo" type="cn.caijiajia.htestengine.domain.CaseInfoDO">
+        <result property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="type" column="type"/>
+        <result property="nature" column="nature"/>
+        <result property="purpose" column="purpose"/>
+        <result property="priority" column="priority"/>
+        <result property="status" column="status"/>
+        <result property="description" column="description"/>
+        <result property="scopeId" column="scope_id"/>
+        <result property="scopeName" column="scope_name"/>
+        <result property="entityType" column="entity_type"/>
+        <result property="entityId" column="entity_id"/>
+        <result property="entityVersion" column="entity_version"/>
+        <result property="entityApp" column="entity_app"/>
+        <result property="entryId" column="entry_id"/>
+        <result property="owner" column="owner"/>
+        <result property="org" column="org"/>
+        <result property="env" column="env"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <sql id="table_name">
+        case_info
+    </sql>
+
+    <sql id="select-param-column">
+        id, `name`, `type`, `nature`, `purpose`, `priority`, `status`, `description`, `scope_id`, `scope_name`, `entity_type`
+        ,`entity_id`, `entity_version`, `entity_app`, `entry_id`, `owner`, `org`, `env`, `created_by`, `updated_by`, created_at, updated_at
+    </sql>
+
+    <sql id="set">
+        <if test="id != null ">
+            id = #{ id },
+        </if>
+        <if test="name != null ">
+            `name` = #{name},
+        </if>
+        <if test="type != null ">
+            `type` = #{type},
+        </if>
+        <if test="nature != null ">
+            `nature` = #{nature},
+        </if>
+        <if test="purpose != null ">
+            `purpose` = #{purpose},
+        </if>
+        <if test="priority != null ">
+            `priority` = #{priority},
+        </if>
+        <if test="status != null ">
+            `status` = #{status},
+        </if>
+        <if test="description != null ">
+            `description` = #{description},
+        </if>
+        <if test="scopeId != null ">
+            `scope_id` = #{scopeId},
+        </if>
+        <if test="scopeName != null ">
+            `scope_name` = #{scopeName},
+        </if>
+        <if test="entityType != null ">
+            `entity_type` = #{entityType},
+        </if>
+        <if test="entityId != null ">
+            `entity_id` = #{entityId},
+        </if>
+        <if test="entityVersion != null ">
+            `entity_version` = #{entityVersion},
+        </if>
+        <if test="entityApp != null ">
+            `entity_app` = #{entityApp},
+        </if>
+        <if test="entryId != null ">
+            `entry_id` = #{entryId},
+        </if>
+        <if test="owner != null ">
+            `owner` = #{owner},
+        </if>
+        <if test="org != null ">
+            `org` = #{org},
+        </if>
+        <if test="env != null ">
+            `env` = #{env},
+        </if>
+        <if test="createdBy != null ">
+            `created_by` = #{createdBy},
+        </if>
+        <if test="updatedBy != null ">
+            `updated_by` = #{updatedBy},
+        </if>
+        
+    </sql>
+
+    <insert id="add" parameterType="cn.caijiajia.htestengine.domain.CaseInfoDO" useGeneratedKeys="true"
+            keyProperty="id" keyColumn="id">
+        INSERT
+        <include refid="table_name"/>
+        <set>
+            <include refid="set"/>
+        </set>
+    </insert>
+
+    <update id="update" parameterType="cn.caijiajia.htestengine.domain.CaseInfoDO">
+        update
+        <include refid="table_name"/>
+        <set>
+            <include refid="set"/>
+        </set>
+        where id=#{ id }
+    </update>
+
+    <select id="getById" resultMap="caseInfo">
+        select
+        <include refid="select-param-column"/>
+        from
+        <include refid="table_name"/>
+        where id = #{id}
+    </select>
+
+</mapper>

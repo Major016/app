@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.htestengine.mapper.CaseDataMapper">
+    <resultMap id="caseData" type="cn.caijiajia.htestengine.domain.CaseDataDO">
+        <result property="id" column="id"/>
+        <result property="caseId" column="case_id"/>
+        <result property="env" column="env"/>
+        <result property="paramKey" column="param_key"/>
+        <result property="paramValue" column="param_value"/>
+        <result property="valueType" column="value_type"/>
+        <result property="valueDetail" column="value_detail"/>
+        <result property="source" column="source"/>
+        <result property="paramIn" column="param_in"/>
+        <result property="parentKey" column="parent_key"/>
+        <result property="paramSeq" column="param_seq"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <sql id="table_name">
+        case_data
+    </sql>
+
+    <sql id="select-param-column">
+        id, `case_id`, `env`, `param_key`, `param_value`, `value_type`, `value_detail`, `source`,`param_in`,`parent_key`
+            ,`param_seq`, `created_by`, `updated_by`, created_at, updated_at
+    </sql>
+
+    <sql id="set">
+        <if test="id != null ">
+            id = #{ id },
+        </if>
+        <if test="caseId != null ">
+            `case_id` = #{caseId},
+        </if>
+        <if test="env != null ">
+            `env` = #{env},
+        </if>
+        <if test="paramKey != null ">
+            `param_key` = #{paramKey},
+        </if>
+        <if test="paramValue != null ">
+            param_value = #{paramValue},
+        </if>
+        <if test="valueType != null ">
+            value_type = #{valueType},
+        </if>
+        <if test="valueDetail != null ">
+            `value_detail` = #{valueDetail},
+        </if>
+        <if test="source != null ">
+            `source` = #{source},
+        </if>
+        <if test="paramIn != null ">
+            `param_in` = #{paramIn},
+        </if>
+        <if test="parentKey != null ">
+            `parent_key` = #{parentKey},
+        </if>
+        <if test="paramSeq != null ">
+            `param_seq` = #{paramSeq},
+        </if>
+        <if test="createdBy != null ">
+            `created_by` = #{createdBy},
+        </if>
+        <if test="updatedBy != null ">
+            `updated_by` = #{updatedBy},
+        </if>
+        
+    </sql>
+
+    <insert id="add" parameterType="cn.caijiajia.htestengine.domain.CaseDataDO" useGeneratedKeys="true"
+            keyProperty="id" keyColumn="id">
+        INSERT
+        <include refid="table_name"/>
+        <set>
+            <include refid="set"/>
+        </set>
+    </insert>
+
+    <update id="update" parameterType="cn.caijiajia.htestengine.domain.CaseDataDO">
+        update
+        <include refid="table_name"/>
+        <set>
+            <include refid="set"/>
+        </set>
+        where id=#{ id }
+    </update>
+
+    <select id="getById" resultMap="caseData">
+        select
+        <include refid="select-param-column"/>
+        from
+        <include refid="table_name"/>
+        where id = #{id}
+    </select>
+
+    <select id="getByCaseId" resultMap="caseData">
+        select
+        <include refid="select-param-column"/>
+        from
+        <include refid="table_name"/>
+        where case_id = #{caseId} and `env` = #{env}
+    </select>
+
+</mapper>

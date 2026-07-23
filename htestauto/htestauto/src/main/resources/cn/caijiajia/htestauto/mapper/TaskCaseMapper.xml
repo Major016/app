@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.htestauto.mapper.TaskCaseMapper">
+    <resultMap id="domainResult" type="cn.caijiajia.htestauto.domain.TaskCaseDO">
+        <result property="id" column="id"/>
+        <result property="taskId" column="task_id"/>
+        <result property="caseId" column="case_id"/>
+        <result property="source" column="source"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+        <result property="status" column="status"/>
+    </resultMap>
+
+    <sql id="table_name">
+        task_case
+    </sql>
+
+    <sql id="select-param-column">
+        id, `task_id`, `case_id`, `source`, `created_by`, `updated_by`, created_at, updated_at, `status`
+    </sql>
+
+    <sql id="set">
+        <if test="id != null ">
+            id = #{ id },
+        </if>
+        <if test="taskId != null ">
+            `task_id` = #{taskId},
+        </if>
+        <if test="caseId != null ">
+            `case_id` = #{caseId},
+        </if>
+        <if test="source != null ">
+            `source` = #{source},
+        </if>
+        <if test="createdBy != null ">
+            `created_by` = #{createdBy},
+        </if>
+        <if test="updatedBy != null ">
+            `updated_by` = #{updatedBy},
+        </if>
+
+        <if test="status != null ">
+            `status` = #{status},
+        </if>
+
+    </sql>
+
+    <insert id="add" parameterType="cn.caijiajia.htestauto.domain.TaskCaseDO" useGeneratedKeys="true"
+            keyProperty="id" keyColumn="id">
+        INSERT
+        <include refid="table_name"/>
+        <set>
+            <include refid="set"/>
+        </set>
+    </insert>
+
+    <update id="update" parameterType="cn.caijiajia.htestauto.domain.TaskCaseDO">
+        update
+        <include refid="table_name"/>
+        <set>
+            <include refid="set"/>
+        </set>
+        where id=#{ id }
+    </update>
+
+    <select id="getById" resultMap="domainResult">
+        select
+        <include refid="select-param-column"/>
+        from
+        <include refid="table_name"/>
+        where id = #{id}
+    </select>
+
+    <select id="getByTaskId" resultMap="domainResult">
+        select
+        <include refid="select-param-column"/>
+        from
+        <include refid="table_name"/>
+        where task_id = #{taskId}
+    </select>
+
+    <delete id="deleteTaskCase">
+        delete from <include refid="table_name"/>
+        where task_id = #{taskId} and `case_id` in
+        <foreach collection="caseIds" item="caseId" separator="," open="(" close=")">
+            #{caseId}
+        </foreach>
+    </delete>
+
+    <delete id="deleteByCaseIds">
+        delete from <include refid="table_name"/>
+        where case_id in
+        <foreach collection="caseIds" item="caseId" open="(" close=")" separator=",">
+            #{caseId}
+        </foreach>
+    </delete>
+
+    <select id="getTaskIdByCaseId" resultType="java.lang.Long">
+        select distinct task_id
+        from <include refid="table_name"/>
+        where `case_id` = #{caseId}
+    </select>
+
+    <select id="getByTaskIdAndCaseId" resultMap="domainResult">
+        select
+        <include refid="select-param-column"/>
+        from
+        <include refid="table_name"/>
+        where task_id = #{taskId}
+        <if test="caseId != null">
+            and `case_id` = #{caseId}
+        </if>
+    </select>
+
+
+</mapper>

@@ -1,0 +1,161 @@
+.sortTreeLeft {
+  height: calc(100% - 0px);
+
+  .ant-alert {
+    padding: 2px 4px;
+    font-size: 12px;
+  }
+
+  .treeTitleView {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .ant-tree-treenode {
+    width: 100%;
+
+    .ant-tree-node-content-wrapper {
+      width: 100%;
+    }
+  }
+
+  #treeNodeTitle .treeTitleButton {
+    visibility: hidden;
+  }
+
+  #treeNodeTitle:hover .treeTitleButton {
+    visibility: visible;
+  }
+
+  .ant-tree {
+    height: calc(100% - 32px);
+    overflow: auto;
+  }
+
+  .ant-tree-height {
+    height: calc(100%);
+
+    .ant-tree-list {
+      width: 400px;
+    }
+
+    .ant-tree-iconEle {
+      color: #1677ff;
+    }
+
+    .ant-tree-node-content-wrapper {
+      display: flex;
+    }
+  }
+
+  .ant-spin-nested-loading {
+    height: calc(100% - 80px);
+
+    .ant-spin-container {
+      height: 100%;
+    }
+  }
+
+  .tip-style {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 5px 10px;
+    font-size: 12px;
+    background: #dff0d4;
+
+    .span-style {
+      margin-right: 4px;
+      margin-bottom: 2px;
+      color: rgb(75, 187, 37);
+      font-size: 12px;
+    }
+  }
+}
+
+.timeLineTitle {
+  font-weight: bolder;
+}
+
+.timeLineOtherTitle {
+  margin: 2px;
+}
+
+
+.inputValueModelTree {
+  .sortTreeBox {
+    display: flex;
+
+    .sortTreeBoxLeft {
+      flex-grow: 1;
+      width: 30%;
+      height: 500px;
+      padding: 10px;
+      border: 1px solid #eee;
+      border-radius: 8px
+    }
+
+    .sortTreeBoxRight {
+      flex-grow: 1;
+      width: 70%;
+      height: 500px;
+      padding: 10px;
+      border: 1px solid #eee;
+      border-radius: 8px;
+
+      .sortTreeBoxRightCard {
+        height: calc(100vh - 140px);
+      }
+
+      .ant-card-body {
+      }
+
+      .ant-card-head {
+        position: relative;
+        z-index: 100;
+      }
+    }
+
+    .info_Title {
+      margin-bottom: 6px;
+      font-weight: 500;
+      font-size: 16px;
+      line-height: 1.75rem;
+    }
+
+    .formItemLabel {
+      display: inline-block;
+      width: 110px;
+      color: rgba(0, 0, 0, 0.55);
+    }
+
+    .formItemMg {
+      .ant-form-item {
+        margin-bottom: 10px;
+      }
+    }
+
+    .sourceTitleHiden {
+      display: -webkit-box;
+      overflow: hidden; //溢出隐藏
+      white-space: normal;
+      text-overflow: ellipsis; //省略号
+      -webkit-box-orient: vertical; //设置弹性盒子的子元素的排列方式
+      -webkit-line-clamp: 2; //设置显示文本的行数
+    }
+  }
+}
+
+.inputButtonClass {
+  display: grid;
+  place-items: center;
+}
+
+.inputValueTop {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: left;
+  margin-bottom: 3px;
+}

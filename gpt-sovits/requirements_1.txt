@@ -1,0 +1,18 @@
+### settings.py dependencies
+shuheo-caijiajia-ai-settings[pydantic-v2]>=1.0.2
+
+shuheo-caijiajia-ai-cache[audio]>=0.3.0
+opentelemetry-exporter-prometheus==0.49b2
+
+# requirements
+opentelemetry-distro==0.49b2
+opentelemetry-instrumentation-fastapi==0.49b2
+# opentelemetry-instrumentation-requests==0.49b2
+
+# SHUHE Traces is based on ZIPKIN, so we need to configure propagator format to B3
+opentelemetry-propagator-b3==1.29.0
+
+# Extension package exactly matching the version(1.29.0),
+# but customized private package bumpversion with post-release version.
+shuheo-opentelemetry-exporter-file-log>=1.28.0,<1.29.0
+shuheo-opentelemetry-exporter-zipkin-proto-kafka>=1.28.0,<1.29.0

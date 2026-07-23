@@ -1,0 +1,173 @@
+.testReportTree {
+  //height: calc(100% - 70px);
+  .sortTreeBox {
+    display: flex;
+    //justify-content: space-between;
+    //width: 100%;
+    //height: 100%;
+
+    .sortTreeBoxLeft {
+      flex-grow: 1;
+      width: 10%;
+      height: calc(100vh - 120px);
+      padding: 10px;
+      border: 1px solid #eee;
+      border-radius: 8px
+    }
+
+    .sortTreeBoxRight {
+      flex-grow: 1;
+      width: 70%;
+      margin-left: 1%;
+      height: calc(100vh - 120px);
+      padding: 10px;
+      border: 1px solid #eee;
+      border-radius: 8px;
+
+      .sortTreeBoxRightCard {
+        height: calc(100vh - 140px);
+      }
+
+      .ant-card-body {
+        //height: calc(100% - 70px);
+        //overflow: auto;
+      }
+
+      .ant-card-head {
+        position: relative;
+        z-index: 100;
+      }
+
+      //.ant-tabs-content-holder {
+      //  height: calc(100vh - 195px);
+      //  overflow-y: auto;
+      //
+      //  .ant-timeline-item-content >p {
+      //    margin: 5px 0 5px 0 !important;
+      //  }
+      //}
+    }
+
+    .info_Title {
+      margin-bottom: 6px;
+      font-weight: 500;
+      font-size: 16px;
+      line-height: 1.75rem;
+    }
+
+    .formItemLabel {
+      display: inline-block;
+      width: 110px;
+      color: rgba(0, 0, 0, 0.55);
+    }
+
+    .formItemMg {
+      .ant-form-item {
+        margin-bottom: 10px;
+      }
+    }
+
+    .sourceTitleHiden {
+      display: -webkit-box;
+      overflow: hidden; //溢出隐藏
+      white-space: normal;
+      text-overflow: ellipsis; //省略号
+      -webkit-box-orient: vertical; //设置弹性盒子的子元素的排列方式
+      -webkit-line-clamp: 2; //设置显示文本的行数
+    }
+  }
+}
+
+.operationBtn {
+  color: #4b90f7;
+}
+
+.tableSize {
+  font-size: 14px;
+}
+
+.TestReportPage {
+  .antd-Page-body {
+    height: 100%;
+  }
+
+  .btnMgRight {
+    margin-right: 6px;
+  }
+}
+
+.ahover:hover {
+  font-size: 14px;
+}
+
+.info_Title {
+  margin-bottom: 6px;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.75rem;
+}
+
+.modal_Form_label {
+  .ant-form-item-label {
+    width: 80px;
+  }
+
+  .org_lable {
+    .ant-form-item-label {
+      width: 192px;
+    }
+  }
+}
+
+.organizationSelect {
+  .ant-select-selection-overflow {
+    max-height: 80px;
+    overflow: auto;
+  }
+}
+
+.treeOrgLabe {
+  width: 234px;
+  min-width: 234px;
+  text-align: right;
+}
+
+.sortTreeBox .treePathLabel {
+  min-width: 110px;
+  text-align: right;
+}
+
+.clickBtn {
+  cursor: pointer;
+}
+
+.nodeCodesMaxRow {
+  .ant-select-selector {
+    max-height: 100px;
+    overflow: auto;
+  }
+}
+
+.checkBoxFeature {
+  padding: 4px 10px;
+  font-size: 14px;
+}
+
+.hidTag {
+  max-width: 112px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tableStyle {
+  .ant-table-thead {
+    .ant-table-cell {
+      font-size: 12px;
+    }
+  }
+}
+
+.antd-TestReportPage {
+  height: calc(100vh - 70px);
+}

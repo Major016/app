@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.htestauto.mapper.StandardMockInterfaceMapper">
+    
+    <select id="queryInterfaceListDetail" resultType="cn.caijiajia.htestauto.common.resp.StandardMockInterfaceAndApp">
+        SELECT 
+            i.id,
+            i.name,
+            i.application_id as applicationId,
+            a.app_name as appName,
+            i.url,
+            i.method,
+            i.switch_flag as switchFlag,
+            i.source,
+            i.entity_id as entityId,
+            i.description,
+            i.is_del as isDel,
+            i.created_by as createdBy,
+            i.updated_by as updatedBy,
+            i.created_at as createdAt,
+            i.updated_at as updatedAt
+        FROM standard_mock_interface i
+        LEFT JOIN standard_mock_application a ON i.application_id = a.id
+        <where>
+            <if test="name != null and name != ''">
+                AND i.name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="url != null and url != ''">
+                AND i.url LIKE CONCAT('%', #{url}, '%')
+            </if>
+            <if test="updatedBy != null and updatedBy != ''">
+                AND i.updated_by = #{updatedBy}
+            </if>
+            <if test="switchFlag != null and switchFlag.length > 0">
+                AND i.switch_flag IN
+                <foreach collection="switchFlag" item="flag" open="(" separator="," close=")">
+                    #{flag}
+                </foreach>
+            </if>
+            <if test="source != null and source.length > 0">
+                AND i.source IN
+                <foreach collection="source" item="s" open="(" separator="," close=")">
+                    #{s}
+                </foreach>
+            </if>
+            <if test="entityId != null and entityId != ''">
+                AND i.entity_id = #{entityId}
+            </if>
+            <if test="applicationId != null">
+                AND i.application_id = #{applicationId}
+            </if>
+            <if test="env != null and env != ''">
+                AND a.env = #{env}
+            </if>
+            AND i.is_del = 0
+        </where>
+        ORDER BY i.${sortBy} ${direct}
+    </select>
+
+</mapper>

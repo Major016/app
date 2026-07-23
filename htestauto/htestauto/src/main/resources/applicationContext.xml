@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:cjjrabbit="http://www.caijiajia.cn/schema/cjjrabbit"
+       xmlns:rabbit="http://www.springframework.org/schema/rabbit"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+      http://www.caijiajia.cn/schema/cjjrabbit
+      http://www.caijiajia.cn/schema/cjjrabbit/cjj-rabbit.xsd
+      http://www.springframework.org/schema/rabbit http://www.springframework.org/schema/rabbit/spring-rabbit.xsd">
+
+    <cjjrabbit:queue name="test.springboot.queue"/>
+
+    <rabbit:fanout-exchange name="test.exchange.springboot">
+        <rabbit:bindings>
+            <rabbit:binding queue="test.springboot.queue"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+
+    <!-- 声明队列 -->
+    <cjjrabbit:queue name="htestauto.apicenter.queue.api.design"/>
+    <cjjrabbit:queue name="htestauto.apicenter.topic.queue.dif.report.online"/>
+    <cjjrabbit:queue name="htestauto.apicenter.topic.queue.dif.report.test"/>
+
+    <!-- 声明交换器并完成绑定 -->
+    <rabbit:fanout-exchange name="apicenter.exchange.api.design">
+        <rabbit:bindings>
+            <rabbit:binding queue="htestauto.apicenter.queue.api.design"/>
+        </rabbit:bindings>
+    </rabbit:fanout-exchange>
+
+    <rabbit:topic-exchange name="apicenter.topic.exchange.diff.detail.report">
+        <rabbit:bindings>
+            <rabbit:binding queue="htestauto.apicenter.topic.queue.dif.report.online" pattern="ONLINE"/>
+            <rabbit:binding queue="htestauto.apicenter.topic.queue.dif.report.test" pattern="TEST"/>
+        </rabbit:bindings>
+    </rabbit:topic-exchange>
+
+
+    <cjjrabbit:listener-container connection-factory="connectionFactory" concurrency="3"
+                                  prefetch="5" message-converter="jsonConverter" advice-chain="retryAdvice" listener-init="${rabbit.listener.init}">
+        <cjjrabbit:listener ref="queueConsumer" queues="test.springboot.queue"
+                            method="receive"/>
+
+        <cjjrabbit:listener ref="queueConsumer2" queues="test.springboot.queue"
+                            method="receive"/>
+
+        <cjjrabbit:listener ref="apicenterDesignConsumer" queues="htestauto.apicenter.queue.api.design"
+                            method="onMessage"/>
+
+        <cjjrabbit:listener ref="apicenterPubishConsumer" queues="htestauto.apicenter.topic.queue.dif.report.online"
+                            method="onMessage"/>
+
+        <cjjrabbit:listener ref="apicenterTestConsumer" queues="htestauto.apicenter.topic.queue.dif.report.test"
+                            method="onMessage"/>
+
+    </cjjrabbit:listener-container>
+
+</beans>

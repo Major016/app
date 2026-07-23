@@ -1,0 +1,63 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+
+# Django
+*.log
+*.pot
+*.pyc
+*.pyo
+*.db
+*.sqlite3
+media/
+staticfiles/
+
+# VSCode
+.vscode/
+
+# PyCharm
+.idea/
+*.iml
+
+# 环境/依赖
+venv/
+.env
+.env.*
+
+# 数据库
+*.sqlite3
+*.db
+
+# MacOS
+.DS_Store
+
+# 其他
+*.bak
+*.swp
+*.swo
+
+# 单元测试覆盖率
+htmlcov/
+.coverage
+.tox/
+
+# pip
+pip-log.txt
+pip-delete-this-directory.txt
+
+# mypy
+.mypy_cache/
+.dmypy.json
+
+# pytest
+.cache/
+
+# Jupyter
+.ipynb_checkpoints
+# IntelliJ
+.idea
+.idea/
+.idea/htestai.iml

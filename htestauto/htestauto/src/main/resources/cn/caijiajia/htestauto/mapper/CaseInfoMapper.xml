@@ -1,0 +1,485 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.htestauto.mapper.CaseInfoMapper">
+    <resultMap id="caseInfo" type="cn.caijiajia.htestauto.domain.CaseInfoDO">
+        <result property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="type" column="type"/>
+        <result property="nature" column="nature"/>
+        <result property="purpose" column="purpose"/>
+        <result property="priority" column="priority"/>
+        <result property="status" column="status"/>
+        <result property="description" column="description"/>
+        <result property="scopeId" column="scope_id"/>
+        <result property="scopeName" column="scope_name"/>
+        <result property="entityType" column="entity_type"/>
+        <result property="entityId" column="entity_id"/>
+        <result property="entityVersion" column="entity_version"/>
+        <result property="entityApp" column="entity_app"/>
+        <result property="entryId" column="entry_id"/>
+        <result property="owner" column="owner"/>
+        <result property="org" column="org"/>
+        <result property="env" column="env"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+        <result property="browserMode" column="browser_mode"/>
+        <result property="projectId" column="project_id"/>
+        <result property="projectName" column="project_name"/>
+        <result property="doneAt" column="done_at"/>
+    </resultMap>
+
+    <resultMap id="caseInfoSortResult" type="cn.caijiajia.htestauto.domain.CaseInfoSortDO" extends="caseInfo">
+        <result property="sort" column="sort"/>
+    </resultMap>
+
+    <resultMap id="caseInfoTaskStatusDO" type="cn.caijiajia.htestauto.domain.CaseInfoTaskStatusDO" extends="caseInfo">
+        <result property="taskCaseStatus" column="task_case_status"/>
+    </resultMap>
+
+    <resultMap id="caseAndCaseSetInfoVO" type="cn.caijiajia.htestauto.common.vo.CaseAndCaseSetInfoVO"
+               extends="caseInfo">
+        <result property="isRelatedCaseSet" column="is_related_case_set" jdbcType="VARCHAR"/>
+        <result property="caseSetIds" column="case_set_ids" jdbcType="VARCHAR"/>
+        <result property="caseSetNames" column="case_set_names" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <sql id="table_name">
+        case_info
+    </sql>
+
+    <sql id="select-param-column">
+        id
+        , `name`, `type`, `nature`, `purpose`, `priority`, `status`, `description`, `scope_id`, `scope_name`
+        ,`entity_type`, `entity_id`, `entity_version`, `entity_app`, `entry_id`, `owner`, `org`, `env`, `created_by`
+        ,`updated_by`, created_at, updated_at,browser_mode, project_id, project_name, done_at
+    </sql>
+
+    <sql id="set">
+        <if test="id != null ">
+            id = #{ id },
+        </if>
+        <if test="name != null ">
+            `name` = #{name},
+        </if>
+        <if test="type != null ">
+            `type` = #{type},
+        </if>
+        <if test="nature != null ">
+            `nature` = #{nature},
+        </if>
+        <if test="purpose != null ">
+            `purpose` = #{purpose},
+        </if>
+        <if test="priority != null ">
+            `priority` = #{priority},
+        </if>
+        <if test="status != null ">
+            `status` = #{status},
+        </if>
+        <if test="description != null ">
+            `description` = #{description},
+        </if>
+        <if test="scopeId != null ">
+            `scope_id` = #{scopeId},
+        </if>
+        <if test="scopeName != null ">
+            `scope_name` = #{scopeName},
+        </if>
+        <if test="entityType != null ">
+            `entity_type` = #{entityType},
+        </if>
+        <if test="entityId != null ">
+            `entity_id` = #{entityId},
+        </if>
+        <if test="entityVersion != null ">
+            `entity_version` = #{entityVersion},
+        </if>
+        <if test="entityApp != null ">
+            `entity_app` = #{entityApp},
+        </if>
+        <if test="entryId != null ">
+            `entry_id` = #{entryId},
+        </if>
+        <if test="owner != null ">
+            `owner` = #{owner},
+        </if>
+        <if test="org != null ">
+            `org` = #{org},
+        </if>
+        <if test="env != null ">
+            `env` = #{env},
+        </if>
+        <if test="createdBy != null ">
+            `created_by` = #{createdBy},
+        </if>
+        <if test="updatedBy != null ">
+            `updated_by` = #{updatedBy},
+        </if>
+        <if test="browserMode != null ">
+            `browser_mode` = #{browserMode},
+        </if>
+        <if test="projectId != null ">
+            `project_id` = #{projectId},
+        </if>
+        <if test="projectName != null ">
+            `project_name` = #{projectName},
+        </if>
+        <if test="doneAt != null ">
+            `done_at` = #{doneAt},
+        </if>
+    </sql>
+
+    <insert id="add" parameterType="cn.caijiajia.htestauto.domain.CaseInfoDO" useGeneratedKeys="true"
+            keyProperty="id" keyColumn="id">
+        INSERT
+        <include refid="table_name"/>
+        <set>
+            <include refid="set"/>
+        </set>
+    </insert>
+
+    <update id="update" parameterType="cn.caijiajia.htestauto.domain.CaseInfoDO">
+        update
+        <include refid="table_name"/>
+        <set>
+            <include refid="set"/>
+        </set>
+        where id=#{ id }
+    </update>
+
+    <select id="getById" resultMap="caseInfo">
+        select
+        <include refid="select-param-column"/>
+        from
+        <include refid="table_name"/>
+        where id = #{id}
+    </select>
+
+    <delete id="deleteByIds">
+        delete from
+        <include refid="table_name"/>
+        where `id` in
+        <foreach collection="caseIds" item="caseId" open="(" close=")" separator=",">
+            #{caseId}
+        </foreach>
+    </delete>
+
+    <select id="getTaskCaseList" parameterType="cn.caijiajia.htestauto.common.req.QueryTaskCaseReq"
+            resultMap="caseInfoTaskStatusDO">
+        select case_info.*, task_case.status as task_case_status
+        from case_info
+        inner join task_case on case_info.id = task_case.case_id
+        where task_case.task_id = #{query.taskId}
+        <if test="query.name != null and query.name != ''">
+            and (case_info.id like concat('%', #{query.name}, '%') or case_info.name like concat('%', #{query.name},
+            '%'))
+        </if>
+        <if test="query.typeList != null and query.typeList.size() > 0">
+            and case_info.type in
+            <foreach collection="query.typeList" item="type" open="(" close=")" separator=",">
+                #{type}
+            </foreach>
+        </if>
+        <if test="query.statusList != null and query.statusList.size() > 0">
+            and case_info.status in
+            <foreach collection="query.statusList" item="status" open="(" close=")" separator=",">
+                #{status}
+            </foreach>
+        </if>
+        <if test="query.priorityList != null and query.priorityList.size() > 0">
+            and case_info.priority in
+            <foreach collection="query.priorityList" item="priority" open="(" close=")" separator=",">
+                #{priority}
+            </foreach>
+        </if>
+        <if test="query.ownerList != null and query.ownerList.size() > 0">
+            and case_info.owner in
+            <foreach collection="query.ownerList" item="owner" open="(" close=")" separator=",">
+                #{owner}
+            </foreach>
+        </if>
+        <if test="query.natureList != null and query.natureList.size() > 0">
+            and case_info.nature in
+            <foreach collection="query.natureList" item="nature" open="(" close=")" separator=",">
+                #{nature}
+            </foreach>
+        </if>
+        order by case_info.updated_at desc
+        <!--        order by task_case.id desc-->
+    </select>
+
+    <select id="queryAllCase" parameterType="cn.caijiajia.htestauto.common.req.QueryAllCaseReq" resultMap="caseInfo">
+        select
+        <include refid="select-param-column"/>
+        from
+        <include refid="table_name"/>
+        where 1=1
+        <if test="query.id != null and query.id != ''">
+            and `id` like concat('%', #{query.id}, '%')
+        </if>
+        <if test="query.name != null and query.name != ''">
+            and `name` like concat('%', #{query.name}, '%')
+        </if>
+        <if test="query.scopeId != null and query.scopeId != ''">
+            and `scope_id` = #{query.scopeId}
+        </if>
+        <if test="query.owner != null and query.owner != ''">
+            and `owner` = #{query.owner}
+        </if>
+        <if test="query.org != null and query.org != ''">
+            and `org` = #{query.org}
+        </if>
+        <if test="query.projectId != null and query.projectId != ''">
+            and `project_id` = #{query.projectId}
+        </if>
+        <if test="query.typeList != null and query.typeList.size() > 0">
+            and `type` in
+            <foreach collection="query.typeList" item="type" open="(" close=")" separator=",">
+                #{type}
+            </foreach>
+        </if>
+        <if test="query.statusList != null and query.statusList.size() > 0">
+            and `status` in
+            <foreach collection="query.statusList" item="status" open="(" close=")" separator=",">
+                #{status}
+            </foreach>
+        </if>
+        <if test="query.priorityList != null and query.priorityList.size() > 0">
+            and `priority` in
+            <foreach collection="query.priorityList" item="priority" open="(" close=")" separator=",">
+                #{priority}
+            </foreach>
+        </if>
+        <if test="query.purposeList != null and query.purposeList.size() > 0">
+            and `purpose` in
+            <foreach collection="query.purposeList" item="purpose" open="(" close=")" separator=",">
+                #{purpose}
+            </foreach>
+        </if>
+        <if test="query.entityTypeList != null and query.entityTypeList.size() > 0">
+            and `entity_type` in
+            <foreach collection="query.entityTypeList" item="entityType" open="(" close=")" separator=",">
+                #{entityType}
+            </foreach>
+        </if>
+        <if test="query.ownerList != null and query.ownerList.size() > 0">
+            and `owner` in
+            <foreach collection="query.ownerList" item="owner" open="(" close=")" separator=",">
+                #{owner}
+            </foreach>
+        </if>
+        <if test="query.natureList != null and query.natureList.size() > 0">
+            and case_info.nature in
+            <foreach collection="query.natureList" item="nature" open="(" close=")" separator=",">
+                #{nature}
+            </foreach>
+        </if>
+        <if test="query.startTime != null and query.startTime.size() > 0">
+            and created_at between #{query.startTime[0]} and #{query.startTime[1]}
+        </if>
+        <if test="query.endTime != null and query.endTime.size() > 0">
+            and updated_at between #{query.endTime[0]} and #{query.endTime[1]}
+        </if>
+        <if test="query.scopeName != null and query.scopeName != ''">
+            and `scope_name` like concat('%', #{query.scopeName}, '%')
+        </if>
+        order by updated_at desc
+    </select>
+
+    <select id="queryAllCaseCaseSet" parameterType="cn.caijiajia.htestauto.common.req.QueryAllCaseReq"
+            resultMap="caseAndCaseSetInfoVO">
+        select
+        ci.id, ci.`name`, ci.`type`, ci.`nature`, ci.`purpose`, ci.`priority`, ci.`status`, ci.`description`,
+        ci.`scope_id`, ci.`scope_name`, ci.`entity_type`, ci.`entity_id`, ci.`entity_version`, ci.`entity_app`,
+        ci.`entry_id`, ci.`owner`, ci.`org`, ci.`env`, ci.`created_by`, ci.`updated_by`, ci.created_at,
+        ci.updated_at, ci.browser_mode, ci.project_id, ci.project_name,
+        CASE
+        WHEN csd.case_id IS NOT NULL THEN 'Y'
+        ELSE 'N'
+        END as is_related_case_set,
+        GROUP_CONCAT(DISTINCT csd.case_set_id) as case_set_ids,
+        GROUP_CONCAT(DISTINCT csi.name) as case_set_names
+        from case_info ci
+        left join case_set_detail csd on ci.id = csd.case_id
+        left join case_set_info csi on csd.case_set_id = csi.id
+        where 1=1
+        <if test="query.id != null and query.id != ''">
+            and ci.`id` like concat('%', #{query.id}, '%')
+        </if>
+        <if test="query.name != null and query.name != ''">
+            and ci.`name` like concat('%', #{query.name}, '%')
+        </if>
+        <if test="query.scopeId != null and query.scopeId != ''">
+            and ci.`scope_id` = #{query.scopeId}
+        </if>
+        <if test="query.owner != null and query.owner != ''">
+            and ci.`owner` = #{query.owner}
+        </if>
+        <if test="query.org != null and query.org != ''">
+            and ci.`org` = #{query.org}
+        </if>
+        <if test="query.projectId != null and query.projectId != ''">
+            and ci.`project_id` = #{query.projectId}
+        </if>
+        <if test="query.typeList != null and query.typeList.size() > 0">
+            and ci.`type` in
+            <foreach collection="query.typeList" item="type" open="(" close=")" separator=",">
+                #{type}
+            </foreach>
+        </if>
+        <if test="query.statusList != null and query.statusList.size() > 0">
+            and ci.`status` in
+            <foreach collection="query.statusList" item="status" open="(" close=")" separator=",">
+                #{status}
+            </foreach>
+        </if>
+        <if test="query.priorityList != null and query.priorityList.size() > 0">
+            and ci.`priority` in
+            <foreach collection="query.priorityList" item="priority" open="(" close=")" separator=",">
+                #{priority}
+            </foreach>
+        </if>
+        <if test="query.purposeList != null and query.purposeList.size() > 0">
+            and ci.`purpose` in
+            <foreach collection="query.purposeList" item="purpose" open="(" close=")" separator=",">
+                #{purpose}
+            </foreach>
+        </if>
+        <if test="query.entityTypeList != null and query.entityTypeList.size() > 0">
+            and ci.`entity_type` in
+            <foreach collection="query.entityTypeList" item="entityType" open="(" close=")" separator=",">
+                #{entityType}
+            </foreach>
+        </if>
+        <if test="query.ownerList != null and query.ownerList.size() > 0">
+            and ci.`owner` in
+            <foreach collection="query.ownerList" item="owner" open="(" close=")" separator=",">
+                #{owner}
+            </foreach>
+        </if>
+        <if test="query.natureList != null and query.natureList.size() > 0">
+            and ci.nature in
+            <foreach collection="query.natureList" item="nature" open="(" close=")" separator=",">
+                #{nature}
+            </foreach>
+        </if>
+        <if test="query.startTime != null and query.startTime.size() > 0">
+            and ci.created_at between #{query.startTime[0]} and #{query.startTime[1]}
+        </if>
+        <if test="query.endTime != null and query.endTime.size() > 0">
+            and ci.updated_at between #{query.endTime[0]} and #{query.endTime[1]}
+        </if>
+        <if test="query.scopeName != null and query.scopeName != ''">
+            and ci.`scope_name` like concat('%', #{query.scopeName}, '%')
+        </if>
+        <if test="query.isRelatedCaseSet != null and query.isRelatedCaseSet == 1">
+            and csd.case_id IS NOT NULL
+        </if>
+        <if test="query.isRelatedCaseSet != null and query.isRelatedCaseSet == 0">
+            and csd.case_id IS NULL
+        </if>
+        group by ci.id
+        order by ci.updated_at desc
+    </select>
+
+<select id="getByIds" resultMap="caseInfo">
+select
+<include refid="select-param-column"/>
+from
+<include refid="table_name"/>
+where id IN
+<foreach collection="ids" item="id" open="(" close=")" separator=",">
+    #{id}
+</foreach>
+</select>
+
+<select id="getSubCaseSort" resultMap="caseInfoSortResult">
+select case_info.*, flow_sub_case.sort
+from case_info
+         inner join flow_sub_case on case_info.id = flow_sub_case.sub_case_id
+where flow_sub_case.case_id = #{flowCaseId}
+order by flow_sub_case.sort asc
+</select>
+
+<select id="getByEntityIdAndVersion" resultMap="caseInfo">
+select
+<include refid="select-param-column"/>
+from
+<include refid="table_name"/>
+where `entity_id` = #{entityId}
+<if test="entityVersion != null">
+    and `entity_version` = #{entityVersion}
+</if>
+<if test="status != null">
+    and `status` = #{status}
+</if>
+</select>
+
+<select id="getByScopeId" resultMap="caseInfo">
+select
+<include refid="select-param-column"/>
+from
+<include refid="table_name"/>
+where `scope_id` = #{scopeId}
+</select>
+
+<select id="getCaseInfosByEntity" resultMap="caseInfo">
+select
+<include refid="select-param-column"/>
+from
+<include refid="table_name"/>
+where `entity_id` = #{entityId}
+and `status` != 3
+<if test="type != null">
+    and `entity_type` = #{type}
+</if>
+<if test="owner != null and owner != '' ">
+    and `owner` = #{owner}
+</if>
+</select>
+
+<select id="getByIdsAndOwner" resultMap="caseInfo">
+select
+<include refid="select-param-column"/>
+from
+<include refid="table_name"/>
+where id IN
+<foreach collection="ids" item="id" open="(" close=")" separator=",">
+    #{id}
+</foreach>
+<if test="owner != null and owner != '' ">
+    and `owner` = #{owner}
+</if>
+<if test="entityId != null and entityId != '' ">
+    and `entity_id` = #{entityId}
+</if>
+and `status` != 3
+</select>
+
+<select id="queryListByProjectId" resultMap="caseInfo">
+select
+<include refid="select-param-column"/>
+from
+<include refid="table_name"/>
+where `project_id` = #{projectId}
+</select>
+
+<select id="getCaseProjectList" resultType="cn.caijiajia.htestauto.common.req.UpdateCaseProjectReq">
+SELECT DISTINCT `project_id`   as `projectId`,
+                `project_name` as `projectName`
+FROM case_info
+WHERE `project_id` IS NOT NULL
+  AND `project_name` IS NOT NULL
+ORDER BY `project_name`
+</select>
+
+<update id="batchUpdateDoneAtByStatus">
+UPDATE case_info
+SET done_at = created_at
+WHERE `status` IN (1, 2)
+  AND done_at IS NULL
+</update>
+
+        </mapper>

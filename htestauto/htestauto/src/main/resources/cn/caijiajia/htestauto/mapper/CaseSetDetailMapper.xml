@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.htestauto.mapper.CaseSetDetailMapper">
+    <resultMap id="domainResult" type="cn.caijiajia.htestauto.domain.CaseSetDetail">
+        <result property="id" column="id"/>
+        <result property="caseSetId" column="case_set_id"/>
+        <result property="caseId" column="case_id"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <resultMap id="caseDetailCaseInfo" type="cn.caijiajia.htestauto.domain.CaseSetDetailCaseInfoDo" extends="cn.caijiajia.htestauto.mapper.CaseInfoMapper.caseInfo">
+        <result property="enable" column="enable" />
+        <result property="caseSetDetailId" column="case_set_detail_id" />
+    </resultMap>
+
+    <sql id="table_name">
+        case_set_detail
+    </sql>
+
+    <sql id="select-param-column">
+        id, case_set_id, case_id, created_at, updated_at
+    </sql>
+
+    <sql id="set">
+        <if test="id != null ">
+            id = #{ id },
+        </if>
+        <if test="caseSetId != null ">
+            case_set_id = #{caseSetId},
+        </if>
+        <if test="caseId != null ">
+            case_id = #{caseId},
+        </if>
+    </sql>
+
+    <insert id="add" parameterType="cn.caijiajia.htestauto.domain.CaseSetDetail" useGeneratedKeys="true"
+            keyProperty="id" keyColumn="id">
+        INSERT
+        <include refid="table_name"/>
+        <set>
+            <include refid="set"/>
+        </set>
+    </insert>
+
+    <select id="getById" resultMap="domainResult">
+        select
+        <include refid="select-param-column"/>
+        from
+        <include refid="table_name"/>
+        where id = #{id}
+    </select>
+
+    <select id="querySetCaseList" resultMap="cn.caijiajia.htestauto.mapper.CaseSetDetailMapper.caseDetailCaseInfo">
+        select case_info.*, case_set_detail.enable as `enable`, case_set_detail.id as `case_set_detail_id`
+        from case_info
+        inner join case_set_detail on case_info.id = case_set_detail.case_id
+        where case_set_detail.case_set_id = #{caseSetId}
+        <if test="query.name != null and query.name != ''">
+            and (case_info.id like concat('%', #{query.name}, '%') or case_info.name like concat('%', #{query.name}, '%'))
+        </if>
+        <if test="query.typeList != null and query.typeList.size() > 0">
+            and case_info.type in
+            <foreach collection="query.typeList" item="type" open="(" close=")" separator=",">
+                #{type}
+            </foreach>
+        </if>
+        <if test="query.statusList != null and query.statusList.size() > 0">
+            and case_info.status in
+            <foreach collection="query.statusList" item="status" open="(" close=")" separator=",">
+                #{status}
+            </foreach>
+        </if>
+        <if test="query.priorityList != null and query.priorityList.size() > 0">
+            and case_info.priority in
+            <foreach collection="query.priorityList" item="priority" open="(" close=")" separator=",">
+                #{priority}
+            </foreach>
+        </if>
+        <if test="query.ownerList != null and query.ownerList.size() > 0">
+            and case_info.owner in
+            <foreach collection="query.ownerList" item="owner" open="(" close=")" separator=",">
+                #{owner}
+            </foreach>
+        </if>
+        <if test="query.natureList != null and query.natureList.size() > 0">
+            and case_info.nature in
+            <foreach collection="query.natureList" item="nature" open="(" close=")" separator=",">
+                #{nature}
+            </foreach>
+        </if>
+        order by case_set_detail.id desc
+    </select>
+
+</mapper>

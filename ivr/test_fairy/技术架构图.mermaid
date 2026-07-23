@@ -1,0 +1,165 @@
+graph TB
+    subgraph F0[前端展示层]
+        F1[Vue.js 2.7]
+        F2[Element UI]
+        F3[单页应用 SPA]
+        F4[响应式设计]
+        F5[Font Awesome图标]
+    end
+
+    subgraph G0[API网关层]
+        G1[FastAPI 框架]
+        G2[JWT认证中间件]
+        G3[CORS跨域中间件]
+        G4[Swagger API文档]
+        G5[异步请求处理]
+    end
+
+    subgraph S0[业务服务层]
+        S1[用户管理服务]
+        S2[号码管理服务]
+        S3[测试用例服务]
+        S4[执行集管理服务]
+        S5[执行引擎服务]
+        S6[IVR测试控制器]
+        S7[用例生成服务]
+        S8[OSS文件服务]
+        S9[ASR识别服务]
+    end
+
+    subgraph A0[核心算法层]
+        A1[路径遍历算法<br/>DFS深度优先搜索]
+        A2[文本时长计算<br/>语速+标点停顿]
+        A3[关键词提取<br/>TextRank算法]
+        A4[步骤智能生成<br/>基于路径分析]
+    end
+
+    subgraph D0[数据访问层]
+        D1[SQLAlchemy ORM]
+        D2[异步数据库驱动<br/>aiomysql]
+        D3[数据模型层]
+        D4[连接池管理]
+    end
+
+    subgraph DB0[数据存储层]
+        DB1[(MySQL 8.0<br/>主数据库)]
+        DB2[(IVR流程数据库<br/>callcenterivr)]
+        DB3[(IVR流程语音库<br/>callcenterivr)]
+        T1[用户表 users]
+        T2[主叫号码表 caller_numbers]
+        T3[测试用例表 ivr_test_cases]
+        T4[测试步骤表 ivr_test_steps]
+        T5[执行集表 execution_sets]
+        T6[执行历史表 case_execution_history]
+        T7[步骤结果表 step_execution_results]
+    end
+
+    subgraph E0[外部服务集成]
+        E1[阿里云ASR<br/>实时语音识别]
+        E2[阿里云OSS<br/>对象存储服务]
+        E3[Vault<br/>密钥管理服务]
+        E4[SIP服务器<br/>PJSUA2协议栈]
+    end
+
+    subgraph I0[IVR测试流程]
+        I1[SIP注册认证]
+        I2[呼叫建立]
+        I3[DTMF按键发送]
+        I4[录音文件生成]
+        I5[语音识别处理]
+        I6[结果分析存储]
+    end
+
+    %% subgraph R0[部署运行环境]
+    %%     R1[Python 3.8+]
+    %%     R2[开发环境<br/>start_development.py]
+    %%     R3[生产环境<br/>start_production.py]
+    %%     R4[Docker容器化<br/>可选]
+    %%     R5[日志系统<br/>app.log]
+    %% end
+
+    %% 前端到API网关
+    F1 --> G1
+    F2 --> G1
+    F3 --> G1
+
+    %% API网关到业务服务
+    G1 --> G2
+    G2 --> S1
+    G2 --> S2
+    G2 --> S3
+    G2 --> S4
+    G2 --> S5
+
+    %% 业务服务关系
+    S3 --> S7
+    S7 --> A1
+    A1 --> A2
+    A2 --> A3
+    A3 --> A4
+
+    S5 --> S6
+    S6 --> I1
+    I1 --> I2
+    I2 --> I3
+    I3 --> I4
+    I4 --> I5
+    I5 --> I6
+
+    S8 --> E2
+    S9 --> E1
+
+    %% 数据访问
+    S1 --> D1
+    S2 --> D1
+    S3 --> D1
+    S4 --> D1
+    S5 --> D1
+
+    D1 --> D2
+    D2 --> D3
+    D3 --> DB1
+
+    %% 数据表关系
+    DB1 --> T1
+    DB1 --> T2
+    DB1 --> T3
+    DB1 --> T4
+    DB1 --> T5
+    DB1 --> T6
+    DB1 --> T7
+
+    %% 外部服务连接
+    S6 --> E4
+    S9 --> E1
+    S8 --> E2
+    E2 --> E3
+    S7 --> DB2
+    S7 --> DB3
+
+    %% 运行环境
+    %% G1 --> R1
+    %% R1 --> R2
+    %% R1 --> R3
+    %% R1 --> R5
+
+    %% 样式定义
+    classDef frontendClass fill:#e1f5fe,stroke:#01579b,stroke-width:2px
+    classDef gatewayClass fill:#f3e5f5,stroke:#4a148c,stroke-width:2px
+    classDef serviceClass fill:#fff3e0,stroke:#e65100,stroke-width:2px
+    classDef algorithmClass fill:#fce4ec,stroke:#880e4f,stroke-width:2px
+    classDef dataClass fill:#e8f5e8,stroke:#1b5e20,stroke-width:2px
+    classDef dbClass fill:#e0f2f1,stroke:#004d40,stroke-width:2px
+    classDef externalClass fill:#f1f8e9,stroke:#33691e,stroke-width:2px
+    classDef ivrClass fill:#e8eaf6,stroke:#1a237e,stroke-width:2px
+    classDef runtimeClass fill:#fafafa,stroke:#424242,stroke-width:2px
+
+    class F1,F2,F3,F4,F5 frontendClass
+    class G1,G2,G3,G4,G5 gatewayClass
+    class S1,S2,S3,S4,S5,S6,S7,S8,S9 serviceClass
+    class A1,A2,A3,A4 algorithmClass
+    class D1,D2,D3,D4 dataClass
+    class DB1,DB2,DB3,T1,T2,T3,T4,T5,T6,T7 dbClass
+    class E1,E2,E3,E4 externalClass
+    class I1,I2,I3,I4,I5,I6 ivrClass
+    class R1,R2,R3,R4,R5 runtimeClass

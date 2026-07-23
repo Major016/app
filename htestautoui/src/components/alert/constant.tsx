@@ -1,0 +1,13 @@
+import { InfoCircleFilled } from '@ant-design/icons';
+import React from 'react';
+
+// 固定alert
+export const alertInfo: any = {
+  info: {
+    icon: <InfoCircleFilled style={{ color: '#68b73e' }} />,
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" fill="currentColor" class="icon icon-alert-success"><path d="m449.856 706.56-45.44-45.056.128-.064L268.16 526.016l45.12-45.44L449.6 616.064 720.192 343.68l45.376 45.056-315.712 317.888zM510.528 64A448 448 0 1 0 960 510.528 448 448 0 0 0 510.528 64z" fill="#30BF13"></path></svg>',
+    // iconClass:'fa fa-plus',
+    color: '#52c41a',
+    bgColor: '#e3f2d9',
+  },
+};

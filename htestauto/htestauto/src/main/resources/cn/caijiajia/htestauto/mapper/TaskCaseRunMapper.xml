@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.htestauto.mapper.TaskCaseRunMapper">
+    <resultMap id="domainResult" type="cn.caijiajia.htestauto.domain.TaskCaseRunDO">
+        <result property="id" column="id"/>
+        <result property="taskId" column="task_id"/>
+        <result property="caseId" column="case_id"/>
+        <result property="caseType" column="case_type"/>
+        <result property="lastRunLogId" column="last_run_log_id"/>
+        <result property="runTimes" column="run_times"/>
+        <result property="runEnv" column="run_env"/>
+        <result property="runStatus" column="run_status"/>
+        <result property="runDuration" column="run_duration"/>
+        <result property="runStart" column="run_start"/>
+        <result property="runEnd" column="run_end"/>
+        <result property="runBy" column="run_by"/>
+        <result property="runResult" column="run_result"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+        <result property="failType" column="fail_type"/>
+        <result property="failResult" column="fail_result"/>
+    </resultMap>
+
+    <resultMap id="resultWithCaseName" type="cn.caijiajia.htestauto.common.vo.TaskCaseRunVO" extends="domainResult">
+        <result property="name" column="name"/>
+    </resultMap>
+
+    <sql id="table_name">
+        task_case_run
+    </sql>
+
+    <sql id="select-param-column">
+        id, `task_id`, `case_id`, `case_type`, `last_run_log_id`, `run_times`, `run_env`, `run_status`, `run_duration`,
+            `run_start`, `run_end`, `run_by`, `run_result`, created_at, updated_at, `fail_type`, `fail_result`
+    </sql>
+
+    <sql id="set">
+        <if test="id != null ">
+            id = #{ id },
+        </if>
+        <if test="taskId != null ">
+            `task_id` = #{taskId},
+        </if>
+        <if test="caseId != null ">
+            `case_id` = #{caseId},
+        </if>
+        <if test="caseType != null ">
+            `case_type` = #{caseType},
+        </if>
+        <if test="lastRunLogId != null ">
+            `last_run_log_id` = #{lastRunLogId},
+        </if>
+        <if test="runTimes != null ">
+            `run_times` = #{runTimes},
+        </if>
+        <if test="runEnv != null ">
+            `run_env` = #{runEnv},
+        </if>
+        <if test="runStatus != null ">
+            `run_status` = #{runStatus},
+        </if>
+        <if test="runDuration != null ">
+            `run_duration` = #{runDuration},
+        </if>
+        <if test="runStart != null ">
+            `run_start` = #{runStart},
+        </if>
+        <if test="runEnd != null ">
+            `run_end` = #{runEnd},
+        </if>
+        <if test="runBy != null ">
+            `run_by` = #{runBy},
+        </if>
+        <if test="runResult != null ">
+            `run_result` = #{runResult},
+        </if>
+        <if test="failType != null ">
+            `fail_type` = #{failType},
+        </if>
+        <if test="failResult != null ">
+            `fail_result` = #{failResult},
+        </if>
+
+    </sql>
+
+    <insert id="add" parameterType="cn.caijiajia.htestauto.domain.TaskCaseRunDO" useGeneratedKeys="true"
+            keyProperty="id" keyColumn="id">
+        INSERT
+        <include refid="table_name"/>
+        <set>
+            <include refid="set"/>
+        </set>
+    </insert>
+
+    <update id="update" parameterType="cn.caijiajia.htestauto.domain.TaskCaseRunDO">
+        update
+        <include refid="table_name"/>
+        <set>
+            <include refid="set"/>
+        </set>
+        where id=#{ id }
+    </update>
+
+    <select id="getById" resultMap="domainResult">
+        select
+        <include refid="select-param-column"/>
+        from
+        <include refid="table_name"/>
+        where id = #{id}
+    </select>
+
+    <select id="getByCaseId" resultMap="domainResult">
+        select
+        <include refid="select-param-column"/>
+        from
+        <include refid="table_name"/>
+        where case_id = #{caseId}
+    </select>
+
+    <select id="getByIds" resultMap="domainResult">
+        select
+        <include refid="select-param-column"/>
+        from
+        <include refid="table_name"/>
+        where id IN
+        <foreach collection="ids" item="id" open="(" close=")" separator=",">
+            #{id}
+        </foreach>
+        order by id
+    </select>
+
+    <select id="getByTaskIdAndCaseIds" resultMap="domainResult">
+        select
+        <include refid="select-param-column"/>
+        from
+        <include refid="table_name"/>
+        where task_id = #{taskId}
+        <if test="caseIds != null and caseIds.size() > 0">
+            and case_id in
+            <foreach collection="caseIds" item="caseId" open="(" close=")" separator=",">
+                #{caseId}
+            </foreach>
+        </if>
+        <if test="caseTypes != null and caseTypes.size() > 0">
+            and case_type in
+            <foreach collection="caseTypes" item="caseType" open="(" close=")" separator=",">
+                #{caseType}
+            </foreach>
+        </if>
+    </select>
+
+    <select id="getByTaskIds" resultMap="domainResult">
+        select
+        <include refid="select-param-column"/>
+        from
+        <include refid="table_name"/>
+        where 1=1
+        <if test="taskIds != null and taskIds.size() > 0">
+            and task_id in
+            <foreach collection="taskIds" item="taskId" open="(" close=")" separator=",">
+                #{taskId}
+            </foreach>
+        </if>
+    </select>
+
+    <select id="getByTaskIdAndCaseId" resultMap="domainResult">
+        select
+        <include refid="select-param-column"/>
+        from
+        <include refid="table_name"/>
+        where task_id = #{taskId} and `case_id` = #{caseId}
+        <if test="env != null">
+            and `run_env` = #{env}
+        </if>
+        limit 0, 1
+    </select>
+
+    <select id="queryWithCase" resultMap="resultWithCaseName" parameterType="cn.caijiajia.htestauto.common.req.QueryTaskCaseRunReq">
+        select
+        task_case_run.*, case_info.name
+        from task_case_run
+        left join case_info on task_case_run.case_id = case_info.id
+        where task_case_run.task_id = #{req.taskId}
+        <if test="req.name != null and req.name !=''">
+            and (task_case_run.case_id like concat('%', #{req.name}, '%') or case_info.name like concat('%', #{req.name}, '%'))
+        </if>
+        <if test="req.caseTypeList != null and req.caseTypeList.size() > 0">
+            and task_case_run.case_type in
+            <foreach collection="req.caseTypeList" item="caseType" open="(" close=")" separator=",">
+                #{caseType}
+            </foreach>
+        </if>
+        <if test="req.runEnvList != null and req.runEnvList.size() > 0">
+            and task_case_run.run_env in
+            <foreach collection="req.runEnvList" item="runEnv" open="(" close=")" separator=",">
+                #{runEnv}
+            </foreach>
+        </if>
+        <if test="req.runStatusList != null and req.runStatusList.size() > 0">
+            and task_case_run.run_status in
+            <foreach collection="req.runStatusList" item="runStatus" open="(" close=")" separator=",">
+                #{runStatus}
+            </foreach>
+        </if>
+        order by created_at desc
+    </select>
+
+    <select id="getByTaskId" resultMap="domainResult">
+        select
+        <include refid="select-param-column"/>
+        from
+        <include refid="table_name"/>
+        where task_id = #{taskId}
+    </select>
+
+    <delete id="deleteByTaskIdAndCaseId">
+        delete from
+        <include refid="table_name"/>
+        where task_id = #{taskId} and case_id = #{caseId}
+    </delete>
+
+    <delete id="deleteByCaseIds">
+        delete from
+        <include refid="table_name"/>
+        where case_id in
+        <foreach collection="caseIds" item="caseId" open="(" close=")" separator=",">
+            #{caseId}
+        </foreach>
+    </delete>
+
+</mapper>

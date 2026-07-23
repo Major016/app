@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.htestengine.mapper.FlowSubCaseMapper">
+    <resultMap id="flowSubCaseResult" type="cn.caijiajia.htestengine.domain.FlowSubCaseDO">
+        <result property="id" column="id"/>
+        <result property="caseId" column="case_id"/>
+        <result property="subCaseId" column="sub_case_id"/>
+        <result property="sort" column="sort"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <sql id="table_name">
+        flow_sub_case
+    </sql>
+
+    <sql id="select-param-column">
+        id, `case_id`, `sub_case_id`, `sort`, created_at, updated_at
+    </sql>
+
+    <sql id="set">
+        <if test="id != null ">
+            id = #{ id },
+        </if>
+        <if test="caseId != null ">
+            `case_id` = #{caseId},
+        </if>
+        <if test="subCaseId != null ">
+            `sub_case_id` = #{subCaseId},
+        </if>
+        <if test="sort != null ">
+            `sort` = #{sort},
+        </if>
+        
+    </sql>
+
+    <insert id="add" parameterType="cn.caijiajia.htestengine.domain.FlowSubCaseDO" useGeneratedKeys="true"
+            keyProperty="id" keyColumn="id">
+        INSERT
+        <include refid="table_name"/>
+        <set>
+            <include refid="set"/>
+        </set>
+    </insert>
+
+    <update id="update" parameterType="cn.caijiajia.htestengine.domain.FlowSubCaseDO">
+        update
+        <include refid="table_name"/>
+        <set>
+            <include refid="set"/>
+        </set>
+        where id=#{ id }
+    </update>
+
+    <select id="getById" resultMap="flowSubCaseResult">
+        select
+        <include refid="select-param-column"/>
+        from
+        <include refid="table_name"/>
+        where id = #{id}
+    </select>
+
+    <select id="getFlowSubCase" resultMap="flowSubCaseResult">
+        select
+        <include refid="select-param-column"/>
+        from
+        <include refid="table_name"/>
+        where case_id = #{caseId} order by `sort` asc
+    </select>
+
+</mapper>

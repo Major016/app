@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.htestcoverage.mapper.ApplicationTestReportMapper">
+    <resultMap id="BaseResultMap" type="cn.caijiajia.htestcoverage.domain.ApplicationTestReport">
+        <result property="id" column="id"/>
+        <result property="reportName" column="report_name"/>
+        <result property="appName" column="app_name"/>
+        <result property="deleteSign" column="delete_sign"/>
+        <result property="version" column="version"/>
+        <result property="instructionCounter" column="instruction_counter"/>
+        <result property="branchCounter" column="branch_counter"/>
+        <result property="complexityCounter" column="complexity_counter"/>
+        <result property="lineCounter" column="line_counter"/>
+        <result property="methodCounter" column="method_counter"/>
+        <result property="classCounter" column="class_counter"/>
+        <result property="classCounter" column="class_counter"/>
+        <result property="htmlCreatedAt" column="html_created_at"/>
+        <result property="incrementCoverageRatio" column="increment_coverage_ratio"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <resultMap id="HtmlBaseResultMap" type="cn.caijiajia.htestcoverage.domain.ApplicationTestReportHtml">
+        <result property="id" column="id"/>
+        <result property="appName" column="app_name"/>
+        <result property="version" column="version"/>
+        <result property="deleteSign" column="delete_sign"/>
+        <result property="htmlCreatedAt" column="html_created_at"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <select id="getLastApplicationTestReport" resultMap="BaseResultMap" parameterType="java.util.Map">
+        SELECT Max(id) as id,
+               report_name,
+               app_name,
+               delete_sign,
+               version,
+               instruction_counter,
+               branch_counter,
+               complexity_counter,
+               line_counter,
+               method_counter,
+               class_counter,
+               html_created_at,
+               created_by,
+               updated_by,
+               created_at,
+               updated_at
+        FROM application_test_report
+        WHERE app_name = #{appName}
+          AND version = #{version}
+          AND delete_sign = #{deleteSign}
+          AND created_at >= str_to_date(#{createdAt}, '%Y-%m-%d')
+          AND instruction_counter is null
+          AND branch_counter is null
+          AND complexity_counter is null
+          AND line_counter is null
+          AND method_counter is null
+          AND class_counter is null
+    </select>
+
+    <select id="getLastApplicationTestReportList" resultMap="BaseResultMap" parameterType="java.util.Map">
+        SELECT t.id,
+               t.report_name,
+               t.app_name,
+               t.delete_sign,
+               t.version,
+               t.instruction_counter,
+               t.branch_counter,
+               t.complexity_counter,
+               t.line_counter,
+               t.method_counter,
+               t.class_counter,
+--                coverage.increment_coverage_ratio,
+               html.html_created_at,
+               t.created_by,
+               t.updated_by,
+               t.created_at,
+               t.updated_at
+        FROM application_test_report t
+                 LEFT JOIN application_test_report_html html ON t.app_name = html.app_name AND t.version = html.version,
+--                  LEFT JOIN code_increment_coverage coverage
+--                            ON t.app_name = coverage.app_name AND t.version = coverage.target_version,
+             (SELECT max(id) id
+              FROM application_test_report
+              WHERE app_name = #{appName}
+                AND delete_sign = #{deleteSign}
+                AND instruction_counter IS NOT NULL
+                AND branch_counter IS NOT NULL
+                AND complexity_counter IS NOT NULL
+                AND line_counter IS NOT NULL
+                AND method_counter IS NOT NULL
+                AND class_counter IS NOT NULL
+              GROUP BY app_name, version) t2
+        WHERE t.id = t2.id
+        GROUP BY app_name, version
+        order by t.version desc
+    </select>
+
+    <select id="countLastApplicationTestReport" resultType="java.lang.Long" parameterType="java.util.Map">
+        SELECT COUNT(t.id)
+        FROM application_test_report t,
+             (SELECT max(id) id
+              FROM application_test_report
+              WHERE app_name = #{appName}
+                AND delete_sign = #{deleteSign}
+                AND instruction_counter IS NOT NULL
+                AND branch_counter IS NOT NULL
+                AND complexity_counter IS NOT NULL
+                AND line_counter IS NOT NULL
+                AND method_counter IS NOT NULL
+                AND class_counter IS NOT NULL
+              GROUP BY app_name, version) t2
+        WHERE t.id = t2.id
+    </select>
+
+    <select id="getAppJacocoVersion" resultType="java.lang.String" parameterType="java.util.Map">
+        SELECT version
+        FROM application_test_report
+        WHERE app_name = #{appName}
+        GROUP BY version
+        ORDER BY version DESC
+    </select>
+
+    <select id="appHadCreatedHtml" resultType="java.lang.Integer" parameterType="java.util.Map">
+        SELECT count(html_created_at)
+        FROM application_test_report
+        WHERE app_name = #{appName}
+          AND delete_sign = #{deleteSign}
+          AND version = #{version}
+          AND html_created_at IS NOT NULL
+    </select>
+
+    <select id="getMaxIdRecord" resultType="java.lang.Long">
+        SELECT IFNULL(max(id), 0)
+        FROM application_test_report;
+    </select>
+
+    <select id="getTestReportListForSync" resultMap="BaseResultMap" parameterType="java.util.Map">
+        SELECT t.id,
+               t.report_name,
+               t.app_name,
+               t.delete_sign,
+               t.version,
+               t.instruction_counter,
+               t.branch_counter,
+               t.complexity_counter,
+               t.line_counter,
+               t.method_counter,
+               t.class_counter,
+               t.html_created_at,
+               t.created_by,
+               t.updated_by,
+               t.created_at,
+               t.updated_at
+        FROM application_test_report t
+        WHERE t.id > #{id}
+
+    </select>
+
+    <select id="getHtmlMaxIdRecord" resultType="java.lang.Long">
+        SELECT IFNULL(max(id), 0)
+        FROM application_test_report_html;
+    </select>
+
+    <select id="getTestReportHtmlListForSync" resultMap="HtmlBaseResultMap" parameterType="java.util.Map">
+        SELECT t.id,
+               t.app_name,
+               t.version,
+               t.delete_sign,
+               t.html_created_at,
+               t.created_by,
+               t.updated_by,
+               t.created_at,
+               t.updated_at
+        FROM application_test_report_html t
+        WHERE t.id > #{id}
+    </select>
+
+    <insert id="insertIgnoreTestReports">
+        INSERT IGNORE INTO application_test_report
+        (
+        id,report_name,app_name,delete_sign,version,
+        instruction_counter,branch_counter,complexity_counter,
+        line_counter,method_counter,class_counter,html_created_at,
+        created_by,updated_by,created_at,updated_at
+        )
+        VALUES
+        <foreach collection="testReports" item="item" index="index" separator="," open="" close="">
+            (
+            #{item.id},#{item.reportName},#{item.appName},#{item.deleteSign},#{item.version},
+            #{item.instructionCounter},#{item.branchCounter},#{item.complexityCounter},
+            #{item.lineCounter},#{item.methodCounter},#{item.classCounter},#{item.htmlCreatedAt},
+            #{item.createdBy},#{item.updatedBy},#{item.createdAt},#{item.updatedAt}
+            )
+        </foreach>
+    </insert>
+
+    <insert id="insertIgnoreTestReportsHtml">
+        INSERT IGNORE INTO application_test_report_html
+        (
+        id,app_name,version,delete_sign,html_created_at,
+        created_by,updated_by,created_at,updated_at
+        )
+        VALUES
+        <foreach collection="testReportsHtml" item="item" index="index" separator=",">
+            (
+            #{item.id},#{item.appName},#{item.version},#{item.deleteSign},#{item.htmlCreatedAt},
+            #{item.createdBy},#{item.updatedBy},#{item.createdAt},#{item.updatedAt}
+            )
+        </foreach>
+    </insert>
+
+</mapper>

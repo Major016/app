@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+
+    <parent>
+        <groupId>cn.caijiajia</groupId>
+        <artifactId>springboot-parent</artifactId>
+        <version>1.0.0.RELEASE</version>
+    </parent>
+
+    <name>springboot app template</name>
+    <groupId>cn.caijiajia</groupId>
+    <artifactId>htestengine-parent</artifactId>
+    <version>1.0.0.RELEASE</version>
+    <packaging>pom</packaging>
+
+    <modules>
+        <module>htestengine-common</module>
+        <module>htestengine-feignclient</module>
+        <module>htestengine</module>
+    </modules>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- module -->
+            <dependency>
+                <groupId>cn.caijiajia</groupId>
+                <artifactId>htestengine-common</artifactId>
+                <version>${project.release.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>cn.caijiajia</groupId>
+                <artifactId>htestengine-feignclient</artifactId>
+                <version>${project.release.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>cn.caijiajia</groupId>
+                <artifactId>htestauto-dto</artifactId>
+                <version>${project.release.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>cn.caijiajia</groupId>
+                <artifactId>apicenter-feignclient</artifactId>
+                <version>${project.release.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>cn.caijiajia</groupId>
+                <artifactId>htestauto-feignclient</artifactId>
+                <version>${project.release.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-test</artifactId>
+                <version>2.6.8</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.python</groupId>
+                <artifactId>jython-standalone</artifactId>
+                <version>2.7.3</version>
+            </dependency>
+
+        </dependencies>
+    </dependencyManagement>
+
+</project>

@@ -1,0 +1,76 @@
+.sortTreeBox1 {
+  display: flex;
+  //justify-content: space-between;
+  //width: 100%;
+  //height: 100%;
+
+  .sortTreeBoxLeft1 {
+    flex-grow: 1;
+    width: 50%;
+    height: calc(100vh + 120px);
+    padding: 10px;
+    border: 1px solid #eee;
+    border-radius: 8px
+  }
+
+  .sortTreeBoxRight1 {
+    flex-grow: 1;
+    width: 50%;
+    margin-left: 1%;
+    height: calc(100vh + 150px);
+    padding: 10px;
+    border: 1px solid #eee;
+    border-radius: 8px;
+
+    .sortTreeBoxRightCard {
+      height: calc(100vh - 140px);
+    }
+
+    .ant-card-body {
+      height: calc(100%);
+      //overflow: auto;
+    }
+
+    .ant-card-head {
+      position: relative;
+      z-index: 100;
+    }
+
+    //.ant-tabs-content-holder {
+    //  height: calc(100vh - 195px);
+    //  overflow-y: auto;
+    //
+    //  .ant-timeline-item-content >p {
+    //    margin: 5px 0 5px 0 !important;
+    //  }
+    //}
+  }
+
+  .info_Title {
+    margin-bottom: 6px;
+    font-weight: 500;
+    font-size: 16px;
+    line-height: 1.75rem;
+  }
+
+  .formItemLabel {
+    display: inline-block;
+    width: 110px;
+    color: rgba(0, 0, 0, 0.55);
+  }
+
+  .formItemMg {
+    .ant-form-item {
+      margin-bottom: 10px;
+    }
+  }
+
+  .sourceTitleHiden {
+    display: -webkit-box;
+    overflow: hidden; //溢出隐藏
+    white-space: normal;
+    text-overflow: ellipsis; //省略号
+    -webkit-box-orient: vertical; //设置弹性盒子的子元素的排列方式
+    -webkit-line-clamp: 2; //设置显示文本的行数
+  }
+}

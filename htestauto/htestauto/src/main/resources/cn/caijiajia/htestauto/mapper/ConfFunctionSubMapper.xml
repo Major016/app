@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.htestauto.mapper.ConfFunctionSubMapper" >
+  <resultMap id="BaseResultMap" type="cn.caijiajia.htestauto.domain.ConfFunctionSub" >
+    <id column="id" property="id" jdbcType="BIGINT" />
+    <result column="parent_id" property="parentId" jdbcType="BIGINT" />
+    <result column="name" property="name" jdbcType="VARCHAR" />
+    <result column="created_at" property="createdAt" jdbcType="TIMESTAMP" />
+    <result column="updated_at" property="updatedAt" jdbcType="TIMESTAMP" />
+    <result column="code_detail" property="codeDetail" jdbcType="LONGVARCHAR" />
+    <result column="header" property="header" jdbcType="VARCHAR" />
+    <result column="description" property="description" jdbcType="VARCHAR" />
+  </resultMap>
+
+  <sql id="Base_Column_List" >
+    `id`, `parent_id`, `name`, `created_at`, `updated_at`, `code_detail`,`header`,`description`
+  </sql>
+
+  <sql id="set">
+    <if test="id != null" >
+      `id` = #{id,jdbcType=BIGINT},
+    </if>
+    <if test="parentId != null" >
+      `parent_id` = #{parentId,jdbcType=BIGINT},
+    </if>
+    <if test="name != null" >
+      `name` = #{name,jdbcType=VARCHAR},
+    </if>
+    <if test="createdAt != null" >
+      `created_at` = #{createdAt,jdbcType=TIMESTAMP},
+    </if>
+    <if test="updatedAt != null" >
+      `updated_at` = #{updatedAt,jdbcType=TIMESTAMP},
+    </if>
+    <if test="codeDetail != null" >
+      `code_detail` = #{codeDetail,jdbcType=LONGVARCHAR},
+    </if>
+  </sql>
+
+  <update id="updateByExampleWithBLOBs" parameterType="map" >
+    update `conf_function_sub`
+    set `id` = #{record.id,jdbcType=BIGINT},
+      `parent_id` = #{record.parentId,jdbcType=BIGINT},
+      `name` = #{record.name,jdbcType=VARCHAR},
+      `created_at` = #{record.createdAt,jdbcType=TIMESTAMP},
+      `updated_at` = #{record.updatedAt,jdbcType=TIMESTAMP},
+      `code_detail` = #{record.codeDetail,jdbcType=LONGVARCHAR}
+  </update>
+
+</mapper>

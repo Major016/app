@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.htestauto.mapper.ConfFieldMapper" >
+  <resultMap id="BaseResultMap" type="cn.caijiajia.htestauto.domain.ConfField" >
+    <id column="id" property="id" jdbcType="BIGINT" />
+    <result column="source" property="source" jdbcType="INTEGER" />
+    <result column="source_id" property="sourceId" jdbcType="BIGINT" />
+    <result column="key" property="key" jdbcType="VARCHAR" />
+    <result column="name" property="name" jdbcType="VARCHAR" />
+    <result column="created_by" property="createdBy" jdbcType="VARCHAR" />
+    <result column="updated_by" property="updatedBy" jdbcType="VARCHAR" />
+    <result column="created_at" property="createdAt" jdbcType="TIMESTAMP" />
+    <result column="updated_at" property="updatedAt" jdbcType="TIMESTAMP" />
+    <result column="value" property="value" jdbcType="VARCHAR" />
+    <result column="description" property="description" jdbcType="VARCHAR" />
+  </resultMap>
+
+  <sql id="Base_Column_List" >
+    `id`, `source`, `source_id`, `key`, `name`, `created_by`,`value`, `description`,
+    `updated_by`, `created_at`, `updated_at`
+  </sql>
+
+  <sql id="table_name">
+    `conf_field`
+  </sql>
+
+  <select id="selectByExampleWithBLOBs" resultMap="BaseResultMap" >
+    select
+    <if test="distinct" >
+      distinct
+    </if>
+    <include refid="Base_Column_List" />
+    from `conf_field`
+  </select>
+
+  <sql id="set">
+    <if test="id != null" >
+      `id` = #{id,jdbcType=BIGINT},
+    </if>
+    <if test="source != null" >
+      `source` = #{source,jdbcType=INTEGER},
+    </if>
+    <if test="sourceId != null" >
+      `source_id` = #{sourceId,jdbcType=BIGINT},
+    </if>
+    <if test="key != null" >
+      `key` = #{key,jdbcType=VARCHAR},
+    </if>
+    <if test="name != null" >
+      `name` = #{name,jdbcType=VARCHAR},
+    </if>
+    <if test="createdBy != null" >
+      `created_by` = #{createdBy,jdbcType=VARCHAR},
+    </if>
+    <if test="updatedBy != null" >
+      `updated_by` = #{updatedBy,jdbcType=VARCHAR},
+    </if>
+    <if test="createdAt != null" >
+      `created_at` = #{createdAt,jdbcType=TIMESTAMP},
+    </if>
+    <if test="updatedAt != null" >
+      `updated_at` = #{updatedAt,jdbcType=TIMESTAMP},
+    </if>
+    <if test="value != null" >
+      `value` = #{value,jdbcType=VARCHAR},
+    </if>
+    <if test="description != null" >
+      `description` = #{description,jdbcType=VARCHAR},
+    </if>
+  </sql>
+
+  <update id="updateByExampleWithBLOBs" parameterType="map" >
+    update `conf_field`
+    set `id` = #{record.id,jdbcType=BIGINT},
+      `source` = #{record.source,jdbcType=INTEGER},
+      `source_id` = #{record.sourceId,jdbcType=BIGINT},
+      `key` = #{record.key,jdbcType=VARCHAR},
+      `name` = #{record.name,jdbcType=VARCHAR},
+      `created_by` = #{record.createdBy,jdbcType=VARCHAR},
+      `updated_by` = #{record.updatedBy,jdbcType=VARCHAR},
+      `created_at` = #{record.createdAt,jdbcType=TIMESTAMP},
+      `updated_at` = #{record.updatedAt,jdbcType=TIMESTAMP},
+      `value` = #{record.value,jdbcType=VARCHAR},
+      `description` = #{record.description,jdbcType=VARCHAR}
+  </update>
+
+</mapper>

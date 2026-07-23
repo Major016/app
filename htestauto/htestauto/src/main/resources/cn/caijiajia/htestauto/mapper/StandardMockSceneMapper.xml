@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.htestauto.mapper.StandardMockSceneMapper">
+
+    <select id="querySceneListDetail" resultType="cn.caijiajia.htestauto.common.resp.StandardMockSceneAndInterface">
+        SELECT 
+            s.id,
+            s.interface_id as interfaceId,
+            concat(i.method, ' - ', i.url) as interfaceName,
+            i.application_id as applicationId,
+            a.app_name as appName,
+            s.scene,
+            s.priority,
+            s.source,
+            s.entity_id as entityId,
+            s.switch_flag as switchFlag,
+            s.status_code as statusCode,
+            s.is_timeout as isTimeout,
+            s.timeout,
+            s.notice_flag as noticeFlag,
+            s.noticer,
+            s.description,
+            s.rule_template as ruleTemplate,
+            s.is_del as isDel,
+            s.owner,
+            s.created_by as createdBy,
+            s.updated_by as updatedBy,
+            s.created_at as createdAt,
+            s.updated_at as updatedAt
+        FROM standard_mock_scene s
+        LEFT JOIN standard_mock_interface i ON s.interface_id = i.id
+        LEFT JOIN standard_mock_application a ON i.application_id = a.id
+        <where>
+            <if test="ids != null and ids.size() > 0">
+                AND s.id IN
+                <foreach collection="ids" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+            <if test="scene != null and scene != ''">
+                AND s.scene LIKE CONCAT('%', #{scene}, '%')
+            </if>
+            <if test="switchFlag != null and switchFlag.length > 0">
+                AND s.switch_flag IN
+                <foreach collection="switchFlag" item="flag" open="(" separator="," close=")">
+                    #{flag}
+                </foreach>
+            </if>
+            <if test="source != null and source.length > 0">
+                AND s.source IN
+                <foreach collection="source" item="s" open="(" separator="," close=")">
+                    #{s}
+                </foreach>
+            </if>
+            <if test="entityId != null and entityId != ''">
+                AND s.entity_id = #{entityId}
+            </if>
+            <if test="owner != null and owner != ''">
+                AND s.owner = #{owner}
+            </if>
+            <if test="priority != null">
+                AND s.priority = #{priority}
+            </if>
+            <if test="statusCode != null">
+                AND s.status_code = #{statusCode}
+            </if>
+            <if test="interfaceId != null">
+                AND s.interface_id = #{interfaceId}
+            </if>
+            <if test="env != null and env != ''">
+                AND a.env = #{env}
+            </if>
+            AND s.is_del = 0
+        </where>
+        ORDER BY s.${sortBy} ${direct}
+    </select>
+
+    <select id="querySceneById" resultType="cn.caijiajia.htestauto.common.resp.StandardMockSceneAndInterface">
+        SELECT
+        s.id,
+        s.interface_id as interfaceId,
+        concat(i.method, ' - ', i.url) as interfaceName,
+        i.application_id as applicationId,
+        a.app_name as appName,
+        s.scene,
+        s.priority,
+        s.source,
+        s.entity_id as entityId,
+        s.switch_flag as switchFlag,
+        s.status_code as statusCode,
+        s.is_timeout as isTimeout,
+        s.timeout,
+        s.notice_flag as noticeFlag,
+        s.noticer,
+        s.description,
+        s.rule_template as ruleTemplate,
+        s.is_del as isDel,
+        s.owner,
+        s.created_by as createdBy,
+        s.updated_by as updatedBy,
+        s.created_at as createdAt,
+        s.updated_at as updatedAt
+        FROM standard_mock_scene s
+        LEFT JOIN standard_mock_interface i ON s.interface_id = i.id
+        LEFT JOIN standard_mock_application a ON i.application_id = a.id
+        <where>
+            <if test="id != null and id != ''">
+                AND s.id = #{id}
+            </if>
+        </where>
+    </select>
+
+    <select id="querySceneListAllDetail" resultType="cn.caijiajia.htestauto.common.resp.StandardMockSceneAndInterface">
+        SELECT
+        s.id,
+        s.interface_id as interfaceId,
+        concat(i.method, ' - ', i.url) as interfaceName,
+        i.application_id as applicationId,
+        a.app_name as appName,
+        s.scene,
+        s.priority,
+        s.source,
+        s.entity_id as entityId,
+        s.switch_flag as switchFlag,
+        s.status_code as statusCode,
+        s.is_timeout as isTimeout,
+        s.timeout,
+        s.notice_flag as noticeFlag,
+        s.noticer,
+        s.description,
+        s.rule_template as ruleTemplate,
+        s.is_del as isDel,
+        s.owner,
+        s.created_by as createdBy,
+        s.updated_by as updatedBy,
+        s.created_at as createdAt,
+        s.updated_at as updatedAt
+        FROM standard_mock_scene s
+        LEFT JOIN standard_mock_interface i ON s.interface_id = i.id
+        LEFT JOIN standard_mock_application a ON i.application_id = a.id
+        <where>
+            <if test="scene != null and scene != ''">
+                AND s.scene LIKE CONCAT('%', #{scene}, '%')
+            </if>
+            <if test="env != null and env != ''">
+                AND a.env = #{env}
+            </if>
+            AND s.is_del = 0
+        </where>
+    </select>
+</mapper>

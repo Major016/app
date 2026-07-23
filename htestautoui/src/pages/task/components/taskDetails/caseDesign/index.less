@@ -1,0 +1,51 @@
+.layoutSpace .displayNo {
+  display: none !important;
+}
+
+.layoutSpace .crudCss {
+  margin-top: 15px;
+}
+
+.crudCss {
+  .antd-Crud-toolbar-item:has(.searchWidth) {
+    float: right !important;
+  }
+}
+
+div:has(.crudCss) .items-start {
+  align-items: flex-start;
+  width: 35px !important;
+  overflow: hidden !important;
+  border: 1px solid #e8e9eb !important;
+}
+
+div:has(.searchWidth) .antd-SearchBox {
+  width: 300px !important;
+}
+
+.displayNo {
+  display: flex;
+  justify-content: center;
+}
+
+.ant-message {
+  z-index: 9999;
+}
+
+.downLoadCssIcon {
+  color: aqua;
+  border: none;
+}
+
+.tableClassNameExpr {
+  color: rgb(24, 132, 252);
+  width: 240px;
+}
+.antd-Wrapper--md, .antd-Container--md {
+  padding: 0 !important;
+}
+
+
+.antd-Table-table > tbody > tr > td, .antd-Table-table > tbody > tr > th {
+  padding: 10px 10px !important;
+}

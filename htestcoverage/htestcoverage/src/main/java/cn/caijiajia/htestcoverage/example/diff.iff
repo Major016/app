@@ -1,0 +1,1058 @@
+diff --git a/tdcore-common/src/main/java/cn/caijiajia/tdcore/common/dto/ChannelMappingConf.java b/tdcore-common/src/main/java/cn/caijiajia/tdcore/common/dto/ChannelMappingConf.java
+new file mode 100644
+index 0000000..076440e
+--- /dev/null
++++ b/tdcore-common/src/main/java/cn/caijiajia/tdcore/common/dto/ChannelMappingConf.java
+@@ -0,0 +1,30 @@
++package cn.caijiajia.tdcore.common.dto;
++
++import lombok.AllArgsConstructor;
++import lombok.Builder;
++import lombok.Data;
++import lombok.NoArgsConstructor;
++
++import java.util.Map;
++
++/**
++ * 租户配置支持
++ *
++ * @author caozhen
++ * @date 2022/10/24 3:50 下午
++ */
++@Data
++@Builder
++@NoArgsConstructor
++@AllArgsConstructor
++public class ChannelMappingConf {
++    /**
++     * 状态关系
++     */
++    private Map<String,String> statusMap;
++    /**
++     * 预算模式关系
++     */
++    private Map<String,String> budgetModeMap;
++
++}
+diff --git a/tdcore-common/src/main/java/cn/caijiajia/tdcore/common/dto/ChannelSupportFieldConf.java b/tdcore-common/src/main/java/cn/caijiajia/tdcore/common/dto/ChannelSupportFieldConf.java
+new file mode 100644
+index 0000000..e50727e
+--- /dev/null
++++ b/tdcore-common/src/main/java/cn/caijiajia/tdcore/common/dto/ChannelSupportFieldConf.java
+@@ -0,0 +1,26 @@
++package cn.caijiajia.tdcore.common.dto;
++
++import lombok.AllArgsConstructor;
++import lombok.Builder;
++import lombok.Data;
++import lombok.NoArgsConstructor;
++
++import java.util.Arrays;
++import java.util.List;
++
++/**
++ * @author lujiangbo
++ * @description
++ */
++@Data
++@Builder
++@NoArgsConstructor
++@AllArgsConstructor
++public class ChannelSupportFieldConf {
++
++    /**
++     * 支持报表展示扩展相关字段的媒体
++     */
++    private List<String> mediaCodeSupportList = Arrays.asList("TOUTIAO","BAIDU_FEED","GDT","KUAISHOU");
++
++}
+diff --git a/tdcore-common/src/main/java/cn/caijiajia/tdcore/common/dto/ChannelToEsConf.java b/tdcore-common/src/main/java/cn/caijiajia/tdcore/common/dto/ChannelToEsConf.java
+index 8a77f65..21e4ef2 100644
+--- a/tdcore-common/src/main/java/cn/caijiajia/tdcore/common/dto/ChannelToEsConf.java
++++ b/tdcore-common/src/main/java/cn/caijiajia/tdcore/common/dto/ChannelToEsConf.java
+@@ -9,10 +9,8 @@ import java.util.List;
+ import java.util.Map;
+ 
+ /**
+- * 租户配置支持
+- *
+- * @author caozhen
+- * @date 2022/10/24 3:50 下午
++ * @author lujiangbo
++ * @description
+  */
+ @Data
+ @Builder
+diff --git a/tdcore-common/src/main/java/cn/caijiajia/tdcore/common/dto/TenantSupportConf.java b/tdcore-common/src/main/java/cn/caijiajia/tdcore/common/dto/TenantSupportConf.java
+index 0c1398a..6c2c551 100644
+--- a/tdcore-common/src/main/java/cn/caijiajia/tdcore/common/dto/TenantSupportConf.java
++++ b/tdcore-common/src/main/java/cn/caijiajia/tdcore/common/dto/TenantSupportConf.java
+@@ -30,4 +30,13 @@ public class TenantSupportConf {
+      */
+     private Map<String, String> tenantTableSuffixRelation;
+ 
++    /**
++     * 数据同步租户
++     */
++    private List<String> tenantChannelDataSync;
++    /**
++     * 需要使用es的租户
++     */
++    private List<String> tenantUseEs;
++
+ }
+diff --git a/tdcore-contract/pom.xml b/tdcore-contract/pom.xml
+index afab74d..9f613d5 100644
+--- a/tdcore-contract/pom.xml
++++ b/tdcore-contract/pom.xml
+@@ -42,6 +42,12 @@
+             <groupId>org.assertj</groupId>
+             <artifactId>assertj-core</artifactId>
+         </dependency>
++        <dependency>
++            <groupId>org.hibernate</groupId>
++            <artifactId>hibernate-validator</artifactId>
++            <version>5.1.3.Final</version>
++            <scope>compile</scope>
++        </dependency>
+     </dependencies>
+     <build>
+         <plugins>
+diff --git a/tdcore-contract/src/main/java/cn/caijiajia/tdcore/contract/dto/channelmgr/ChannelInfoDto.java b/tdcore-contract/src/main/java/cn/caijiajia/tdcore/contract/dto/channelmgr/ChannelInfoDto.java
+index beff772..5b74db8 100644
+--- a/tdcore-contract/src/main/java/cn/caijiajia/tdcore/contract/dto/channelmgr/ChannelInfoDto.java
++++ b/tdcore-contract/src/main/java/cn/caijiajia/tdcore/contract/dto/channelmgr/ChannelInfoDto.java
+@@ -145,4 +145,16 @@ public class ChannelInfoDto {
+ 
+     @ApiModelProperty("五级渠道id")
+     private String lv5Id;
++
++    @ApiModelProperty("余额")
++    private String balance;
++
++    @ApiModelProperty("预算")
++    private String budget;
++
++    @ApiModelProperty("预算模式")
++    private String budgetMode;
++
++    @ApiModelProperty("出价")
++    private String bid;
+ }
+diff --git a/tdcore-contract/src/main/java/cn/caijiajia/tdcore/contract/dto/req/GetChannelInfoByCondition.java b/tdcore-contract/src/main/java/cn/caijiajia/tdcore/contract/dto/req/GetChannelInfoByCondition.java
+new file mode 100644
+index 0000000..12e7659
+--- /dev/null
++++ b/tdcore-contract/src/main/java/cn/caijiajia/tdcore/contract/dto/req/GetChannelInfoByCondition.java
+@@ -0,0 +1,46 @@
++package cn.caijiajia.tdcore.contract.dto.req;
++
++import io.swagger.annotations.ApiModelProperty;
++import lombok.AllArgsConstructor;
++import lombok.Builder;
++import lombok.Data;
++import lombok.NoArgsConstructor;
++
++import java.util.List;
++
++/**
++ * @author lujiangbo
++ * @description
++ */
++@Data
++@NoArgsConstructor
++@AllArgsConstructor
++@Builder
++public class GetChannelInfoByCondition {
++
++    @ApiModelProperty("父级id")
++    private Long parentId;
++    @ApiModelProperty("租户id")
++    private String tenantId;
++    @ApiModelProperty("租户code")
++    private String tenantCode;
++    @ApiModelProperty("渠道等级")
++    private Integer level;
++    @ApiModelProperty("关键字")
++    private String searchKey;
++    @ApiModelProperty("数据过滤")
++    private DataFilter dataFilter;
++    @ApiModelProperty("渠道id列表")
++    private List<Long> channelIds;
++
++    @Data
++    @NoArgsConstructor
++    @AllArgsConstructor
++    @Builder
++    public static class DataFilter{
++        @ApiModelProperty("渠道等级")
++        private Integer level;
++        @ApiModelProperty("id列表")
++        private List<Long> ids;
++    }
++}
+diff --git a/tdcore-contract/src/main/java/cn/caijiajia/tdcore/contract/feignclient/ChannelInfoFeignClient.java b/tdcore-contract/src/main/java/cn/caijiajia/tdcore/contract/feignclient/ChannelInfoFeignClient.java
+index b8f73ce..bf3f626 100644
+--- a/tdcore-contract/src/main/java/cn/caijiajia/tdcore/contract/feignclient/ChannelInfoFeignClient.java
++++ b/tdcore-contract/src/main/java/cn/caijiajia/tdcore/contract/feignclient/ChannelInfoFeignClient.java
+@@ -3,11 +3,15 @@ package cn.caijiajia.tdcore.contract.feignclient;
+ import cn.caijiajia.tdcore.common.dto.Result;
+ import cn.caijiajia.tdcore.contract.dto.channelmgr.ChannelInfoDto;
+ import cn.caijiajia.tdcore.contract.dto.qry.ChannelInfoQry;
++import cn.caijiajia.tdcore.contract.dto.req.GetChannelInfoByCondition;
+ import io.swagger.annotations.ApiOperation;
+ import io.swagger.annotations.ApiParam;
+ import org.springframework.cloud.openfeign.FeignClient;
+ import org.springframework.cloud.openfeign.SpringQueryMap;
++import org.springframework.validation.annotation.Validated;
+ import org.springframework.web.bind.annotation.GetMapping;
++import org.springframework.web.bind.annotation.PostMapping;
++import org.springframework.web.bind.annotation.RequestBody;
+ import org.springframework.web.bind.annotation.RequestHeader;
+ 
+ import java.util.List;
+@@ -30,4 +34,8 @@ public interface ChannelInfoFeignClient {
+     Result<ChannelInfoDto> getChannelByIdsInChannel(@SpringQueryMap ChannelInfoQry qry
+             ,@ApiParam(defaultValue = "shuhe", required = true, value = "租户") @RequestHeader(value ="x-tenant-id",required = false) String tenantId
+             ,@RequestHeader(value = "x-tenant-code",required = false) String tenantCode);
++
++    @ApiOperation(value = "根据上级id查询渠道以及扩展信息")
++    @PostMapping(value = "/channel-api/getChannelInfoByCondition")
++    Result<List<ChannelInfoDto>> getChannelInfoByCondition(@RequestBody GetChannelInfoByCondition channelInfoByParentIdReq);
+ }
+diff --git a/tdcore/src/main/java/cn/caijiajia/tdcore/configuration/Configs.java b/tdcore/src/main/java/cn/caijiajia/tdcore/configuration/Configs.java
+index e6dec8c..4576df2 100644
+--- a/tdcore/src/main/java/cn/caijiajia/tdcore/configuration/Configs.java
++++ b/tdcore/src/main/java/cn/caijiajia/tdcore/configuration/Configs.java
+@@ -2,9 +2,7 @@ package cn.caijiajia.tdcore.configuration;
+ 
+ import cn.caijiajia.confplus.starter.annotation.AppConf;
+ import cn.caijiajia.confplus.starter.annotation.ConfElement;
+-import cn.caijiajia.tdcore.common.dto.ChannelToEsConf;
+-import cn.caijiajia.tdcore.common.dto.GDTConf;
+-import cn.caijiajia.tdcore.common.dto.TenantSupportConf;
++import cn.caijiajia.tdcore.common.dto.*;
+ import lombok.Getter;
+ import lombok.extern.slf4j.Slf4j;
+ 
+@@ -58,4 +56,15 @@ public class Configs {
+     @ConfElement(name = "${spring.application.name}_channel_es_conf")
+     private ChannelToEsConf channelToEsConf;
+ 
++    /**
++     * 渠道状态配置
++     */
++    @ConfElement(name = "${spring.application.name}_channel_mapping_conf")
++    private Map<String, ChannelMappingConf> channelMappingConf;
++
++    /**
++     * 支持报表字段的渠道配置
++     */
++    @ConfElement(name = "${spring.application.name}_channel_support_field_conf")
++    private ChannelSupportFieldConf channelSupportFieldConf;
+ }
+diff --git a/tdcore/src/main/java/cn/caijiajia/tdcore/controller/ChannelController.java b/tdcore/src/main/java/cn/caijiajia/tdcore/controller/ChannelController.java
+index b62ea56..851a35d 100644
+--- a/tdcore/src/main/java/cn/caijiajia/tdcore/controller/ChannelController.java
++++ b/tdcore/src/main/java/cn/caijiajia/tdcore/controller/ChannelController.java
+@@ -16,8 +16,12 @@ import org.springframework.cloud.openfeign.SpringQueryMap;
+ import org.springframework.data.domain.Page;
+ import org.springframework.validation.annotation.Validated;
+ import org.springframework.web.bind.annotation.*;
++import org.springframework.web.context.request.RequestContextHolder;
++import org.springframework.web.context.request.ServletRequestAttributes;
+ 
+ import javax.annotation.Resource;
++import javax.servlet.http.HttpServletResponse;
++import java.io.IOException;
+ import java.util.List;
+ 
+ /**
+@@ -67,4 +71,11 @@ public class ChannelController{
+             return Result.fail(500, e.getMessage());
+         }
+     }
++
++    @GetMapping("/test-res")
++    public Result test() throws IOException {
++        ServletRequestAttributes requestAttributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
++        requestAttributes.getResponse().sendRedirect("http://wiki.caijj.net/pages/viewpage.action?pageId=289799553");
++        return Result.success();
++    }
+ }
+diff --git a/tdcore/src/main/java/cn/caijiajia/tdcore/controller/ChannelQueryController.java b/tdcore/src/main/java/cn/caijiajia/tdcore/controller/ChannelQueryController.java
+index a9c6ab9..1fc998d 100644
+--- a/tdcore/src/main/java/cn/caijiajia/tdcore/controller/ChannelQueryController.java
++++ b/tdcore/src/main/java/cn/caijiajia/tdcore/controller/ChannelQueryController.java
+@@ -5,6 +5,7 @@ import cn.caijiajia.tdcore.common.dto.Result;
+ import cn.caijiajia.tdcore.constant.Constant;
+ import cn.caijiajia.tdcore.contract.dto.channelmgr.ChannelInfoDto;
+ import cn.caijiajia.tdcore.contract.dto.qry.ChannelInfoQry;
++import cn.caijiajia.tdcore.contract.dto.req.GetChannelInfoByCondition;
+ import cn.caijiajia.tdcore.contract.feignclient.ChannelInfoFeignClient;
+ import cn.caijiajia.tdcore.domain.es.eo.ChannelInfoEo;
+ import cn.caijiajia.tdcore.domain.tdplus.po.ChannelInfoPo;
+@@ -60,4 +61,13 @@ public class ChannelQueryController implements ChannelInfoFeignClient {
+             return Result.fail(500, e.getMessage());
+         }
+     }
++
++    @Override
++    public Result<List<ChannelInfoDto>> getChannelInfoByCondition(GetChannelInfoByCondition channelInfoByParentIdReq) {
++        try {
++            return channelInfoService.getChannelInfoByCondition(channelInfoByParentIdReq);
++        }catch (CjjServerException e){
++            return Result.fail(e.getCode(),e.getMessage());
++        }
++    }
+ }
+diff --git a/tdcore/src/main/java/cn/caijiajia/tdcore/domain/es/eo/ChannelInfoEo.java b/tdcore/src/main/java/cn/caijiajia/tdcore/domain/es/eo/ChannelInfoEo.java
+index 4e3e130..9f22236 100644
+--- a/tdcore/src/main/java/cn/caijiajia/tdcore/domain/es/eo/ChannelInfoEo.java
++++ b/tdcore/src/main/java/cn/caijiajia/tdcore/domain/es/eo/ChannelInfoEo.java
+@@ -191,4 +191,20 @@ public class ChannelInfoEo implements Serializable {
+     @Field(name = "lv5_id",type = FieldType.Keyword)
+     @ApiModelProperty("五级渠道id")
+     private String lv5Id;
++
++    @Field(name = "balance")
++    @ApiModelProperty("余额")
++    private String balance;
++
++    @Field(name = "budget")
++    @ApiModelProperty("预算")
++    private String budget;
++
++    @Field(name = "budget_mode")
++    @ApiModelProperty("预算模式")
++    private String budgetMode;
++
++    @Field(name = "bid")
++    @ApiModelProperty("出价")
++    private String bid;
+ }
+diff --git a/tdcore/src/main/java/cn/caijiajia/tdcore/domain/es/repo/ChannelInfoRepository.java b/tdcore/src/main/java/cn/caijiajia/tdcore/domain/es/repo/ChannelInfoRepository.java
+index 6f65ac6..5d37acb 100644
+--- a/tdcore/src/main/java/cn/caijiajia/tdcore/domain/es/repo/ChannelInfoRepository.java
++++ b/tdcore/src/main/java/cn/caijiajia/tdcore/domain/es/repo/ChannelInfoRepository.java
+@@ -2,9 +2,47 @@ package cn.caijiajia.tdcore.domain.es.repo;
+ 
+ import cn.caijiajia.tdcore.common.elasticsearch.CustomElasticsearchRepository;
+ import cn.caijiajia.tdcore.domain.es.eo.ChannelInfoEo;
++import org.springframework.data.elasticsearch.repository.ElasticsearchRepository;
++import org.springframework.data.jpa.repository.Query;
++
++import java.util.List;
+ 
+ /**
+  * @author yaojunguang
+  */
+ public interface ChannelInfoRepository extends CustomElasticsearchRepository<ChannelInfoEo, Long> {
++    /**
++     * 通过id查询渠道结构信息
++     * @param id
++     * @return
++     */
++    ChannelInfoEo findChannelInfoEoById(Long id);
++    /**
++     * 通过id集合和等级查询批量结构信息
++     * @param ids
++     * @param level
++     * @return
++     */
++    List<ChannelInfoEo> findByIdIn(List<Long> ids);
++
++    /**
++     * 通过parentUuid查询
++     * @param parentUuid
++     * @return
++     */
++    List<ChannelInfoEo> findByParentUuid(String parentUuid);
++    /**
++     * 通过名称模糊查询
++     * @param name
++     * @return
++     */
++    List<ChannelInfoEo> findByNameLikeOrMediaId(String name,String mediaId);
++    /**
++     * 通过parentUuid和mediaId查询
++     * @param parentUuid
++     * @param mediaId
++     * @param level
++     * @return
++     */
++    List<ChannelInfoEo> findByParentUuidAndMediaIdAndLevel(String parentUuid,String mediaId,Integer level);
+ }
+diff --git a/tdcore/src/main/java/cn/caijiajia/tdcore/domain/tdplus/po/ChannelExtendAccountInfoPo.java b/tdcore/src/main/java/cn/caijiajia/tdcore/domain/tdplus/po/ChannelExtendAccountInfoPo.java
+index dbfa03b..d61bef9 100644
+--- a/tdcore/src/main/java/cn/caijiajia/tdcore/domain/tdplus/po/ChannelExtendAccountInfoPo.java
++++ b/tdcore/src/main/java/cn/caijiajia/tdcore/domain/tdplus/po/ChannelExtendAccountInfoPo.java
+@@ -90,6 +90,18 @@ public class ChannelExtendAccountInfoPo implements Serializable {
+     @ApiModelProperty("租户id")
+     private String tenantId;
+ 
++    @Column(name = "tenant_code")
++    @ApiModelProperty("租户Code")
++    private String tenantCode;
++
++    @Column(name = "budget")
++    @ApiModelProperty("预算,单位(厘)")
++    private String budget;
++
++    @Column(name = "balance")
++    @ApiModelProperty("余额,单位(厘)")
++    private String balance;
++
+     /**
+      * 默认添加ResultMap的静态名称
+      */
+diff --git a/tdcore/src/main/java/cn/caijiajia/tdcore/domain/tdplus/po/ChannelInfoPo.java b/tdcore/src/main/java/cn/caijiajia/tdcore/domain/tdplus/po/ChannelInfoPo.java
+index 89d6e77..f924f0d 100644
+--- a/tdcore/src/main/java/cn/caijiajia/tdcore/domain/tdplus/po/ChannelInfoPo.java
++++ b/tdcore/src/main/java/cn/caijiajia/tdcore/domain/tdplus/po/ChannelInfoPo.java
+@@ -135,6 +135,10 @@ public class ChannelInfoPo implements Serializable {
+     @ApiModelProperty("是否删除")
+     private Byte isDeleted;
+ 
++    @Column(name = "tenant_code")
++    @ApiModelProperty("租户编码Code")
++    private String tenantCode;
++
+     /**
+      * 默认添加ResultMap的静态名称
+      */
+diff --git a/tdcore/src/main/java/cn/caijiajia/tdcore/service/AccountInfoService.java b/tdcore/src/main/java/cn/caijiajia/tdcore/service/AccountInfoService.java
+index b24c1eb..981754b 100644
+--- a/tdcore/src/main/java/cn/caijiajia/tdcore/service/AccountInfoService.java
++++ b/tdcore/src/main/java/cn/caijiajia/tdcore/service/AccountInfoService.java
+@@ -28,6 +28,14 @@ public class AccountInfoService {
+     private Configs configs;
+ 
+ 
++    /**
++     * 根据查询条件获取账户信息列表。
++     *
++     * @param qry
++     * 查询条件对象，包含是否使用ADL、媒体代码、状态等信息。
++     * @return
++     * 账户信息列表，返回的是转换后的DTO对象列表。
++     */
+     public List<AccountInfoDto> getAccountInfoListByQry(AccountInfoQry qry) {
+         List<ChannelExtendAccountInfoPo> accountInfoList = null;
+         if (BooleanUtils.isTrue(qry.getIsAdl())
+diff --git a/tdcore/src/main/java/cn/caijiajia/tdcore/service/ChannelInfoService.java b/tdcore/src/main/java/cn/caijiajia/tdcore/service/ChannelInfoService.java
+index 8b28914..7ab8014 100644
+--- a/tdcore/src/main/java/cn/caijiajia/tdcore/service/ChannelInfoService.java
++++ b/tdcore/src/main/java/cn/caijiajia/tdcore/service/ChannelInfoService.java
+@@ -1,35 +1,49 @@
+ package cn.caijiajia.tdcore.service;
+ 
++import cn.caijiajia.dal.jdbc.mybatis.plus.dto.Condition;
+ import cn.caijiajia.mvc.exceptions.CjjServerException;
+ import cn.caijiajia.tdcore.common.dto.Result;
++import cn.caijiajia.tdcore.common.utils.ContextUtil;
+ import cn.caijiajia.tdcore.configuration.Configs;
++import cn.caijiajia.tdcore.contract.constant.ChannelExtendType;
+ import cn.caijiajia.tdcore.contract.dto.channelmgr.*;
+ import cn.caijiajia.tdcore.contract.dto.channelmgr.AccountInfoQry;
+ import cn.caijiajia.tdcore.contract.dto.qry.ChannelInfoQry;
++import cn.caijiajia.tdcore.contract.dto.req.GetChannelInfoByCondition;
+ import cn.caijiajia.tdcore.domain.es.eo.ChannelInfoEo;
+ import cn.caijiajia.tdcore.domain.es.repo.ChannelInfoRepository;
+ import cn.caijiajia.tdcore.domain.tdplus.mapper.*;
+ import cn.caijiajia.tdcore.domain.tdplus.po.*;
+ import cn.caijiajia.tdcore.mvc.annotation.TenantIdKey;
+ import cn.caijiajia.tdcore.support.converter.ChannelInfoConverter;
++import com.alibaba.fastjson.JSONObject;
++import com.google.common.collect.Maps;
+ import lombok.extern.slf4j.Slf4j;
+ import org.apache.commons.collections4.CollectionUtils;
+ import org.apache.commons.lang.StringUtils;
+ import org.assertj.core.util.Lists;
++import org.elasticsearch.index.query.BoolQueryBuilder;
++import org.elasticsearch.index.query.QueryBuilders;
+ import org.elasticsearch.search.sort.SortOrder;
+ import org.springframework.beans.factory.annotation.Autowired;
+ import org.springframework.data.domain.Page;
+ import org.springframework.data.domain.PageRequest;
++import org.springframework.data.domain.Pageable;
++import org.springframework.data.elasticsearch.core.ElasticsearchRestTemplate;
++import org.springframework.data.elasticsearch.core.SearchHit;
++import org.springframework.data.elasticsearch.core.SearchHits;
++import org.springframework.data.elasticsearch.core.query.NativeSearchQuery;
++import org.springframework.data.elasticsearch.core.query.NativeSearchQueryBuilder;
+ import org.springframework.data.util.Pair;
+ import org.springframework.stereotype.Service;
+ 
+ import javax.annotation.Resource;
+-import java.util.ArrayList;
+-import java.util.Collections;
+-import java.util.List;
+-import java.util.Objects;
++import java.util.*;
++import java.util.function.Function;
+ import java.util.stream.Collectors;
+ 
++import static java.util.stream.Collectors.toList;
++
+ /**
+  * @author yaojunguang
+  */
+@@ -54,10 +68,19 @@ public class ChannelInfoService {
+     private ChannelExtendAdInfoMapper channelExtendAdInfoMapper;
+     @Resource
+     private ChannelExtendCreativityInfoMapper channelExtendCreativityInfoMapper;
++    @Autowired
++    private ElasticsearchRestTemplate elasticsearchRestTemplate;
+ 
+     @Autowired
+     private Configs configs;
+ 
++    /**
++     * 将数据刷新到Elasticsearch中。
++     * 该方法会分批从数据库中取出ChannelInfoPo对象，将其转换为ChannelInfoEo对象后，保存到Elasticsearch中。
++     *
++     * @param tenantId
++     * 租户ID，用于指定需要刷新数据的租户。
++     */
+     public void flushToEs(@TenantIdKey String tenantId) {
+         Long id = 0L;
+         do {
+@@ -71,6 +94,14 @@ public class ChannelInfoService {
+         } while (true);
+     }
+ 
++    /**
++     * 根据提供的租户ID，查询该租户下所有渠道信息。
++     *
++     * @param tenantId
++     * 租户ID，用于确定查询的租户范围。
++     * @return
++     * 返回一个渠道信息列表，包含指定租户下的所有渠道。
++     */
+     public List<ChannelInfoPo> idIn(@TenantIdKey String tenantId) {
+         List<Long> ids = new ArrayList<>();
+         ids.add(1L);
+@@ -79,6 +110,20 @@ public class ChannelInfoService {
+         return channelInfoMapper.selectAllByIdIn(ids);
+     }
+ 
++    /**
++     * 分页列出渠道信息，支持根据关键字搜索和排序。
++     *
++     * @param tenantId
++     * 租户ID，用于限定查询范围。
++     * @param pageNo
++     * 请求的页码，表示需要返回的页码。
++     * @param pageSize
++     * 每页显示的数量。
++     * @param keyword
++     * 搜索关键字，按照渠道名进行模糊搜索。
++     * @return
++     * 返回渠道信息的分页对象，包含当前页的渠道信息列表。
++     */
+     public Page<ChannelInfoEo> pageList(@TenantIdKey String tenantId, Integer pageNo, Integer pageSize, String keyword) {
+         List<Pair<String, SortOrder>> orderBy = new ArrayList<>();
+         orderBy.add(Pair.of("level", SortOrder.DESC));
+@@ -86,6 +131,16 @@ public class ChannelInfoService {
+         return channelInfoRepository.searchKeywordLikeByPage(PageRequest.of(pageNo - 1, pageSize), keyword, orderBy, "name");
+     }
+ 
++    /**
++     * 将渠道信息列表保存到Elasticsearch中。
++     *
++     * @param dtos
++     * 渠道信息的DTO（数据传输对象）列表，待保存到Elasticsearch的数据。
++     * @return
++     * 返回一个表示操作结果的对象，如果操作成功，则返回一个成功的Result对象。
++     * @throws CjjServerException
++     * 如果保存过程中发生异常，则抛出此异常，指示保存失败。
++     */
+     public Result saveChannelToEs(List<ChannelInfoDto> dtos){
+         try {
+             List<ChannelInfoEo> eos = dtos.stream().map(it -> channelInfoConverter.dtoToEo(it)).collect(Collectors.toList());
+@@ -97,6 +152,14 @@ public class ChannelInfoService {
+         return Result.success();
+     }
+ 
++    /**
++     * 根据渠道ID列表获取渠道信息列表。
++     *
++     * @param channelInfoQry
++     * 包含需要查询的渠道ID列表的查询对象。
++     * @return
++     * 返回渠道信息列表的结果对象，其中包含查询到的渠道信息列表和状态信息。
++     */
+     public Result<List<ChannelInfoDto>> getChannelByIds(ChannelInfoQry channelInfoQry){
+         Iterable<ChannelInfoEo> eos = channelInfoRepository.findAllById(channelInfoQry.getIds());
+         List<ChannelInfoEo> channelInfoEos = Lists.newArrayList(eos);
+@@ -116,6 +179,14 @@ public class ChannelInfoService {
+         return Result.success(dtoList,"success");
+     }
+ 
++    /**
++     * 获取渠道信息
++     *
++     * @param channelInfoQry
++     * 包含渠道查询条件的对象，主要为渠道ID
++     * @return
++     * 返回渠道信息的结果对象，其中包含转换后的渠道信息DTO（数据传输对象）
++     */
+     public Result<ChannelInfoDto> getChannelInfo(ChannelInfoQry channelInfoQry){
+         ChannelInfoPo channelInfoPo = channelInfoMapper.selectById(channelInfoQry.getId());
+         ChannelInfoDto channelInfoDto = channelInfoConverter.poToDto(channelInfoPo);
+@@ -125,45 +196,248 @@ public class ChannelInfoService {
+         return Result.success(channelInfoDto);
+     }
+ 
++
++    /**
++     * 根据条件获取频道信息。
++     *
++     * @param req
++     * 包含查询条件的请求对象，其中包含了是否使用ES进行查询的标志。
++     * @return
++     * 返回一个结果对象，包含查询到的频道信息列表。如果使用ES查询，则返回ES查询的结果；否则，返回MySQL查询的结果。
++     */
++    public Result<List<ChannelInfoDto>> getChannelInfoByCondition(GetChannelInfoByCondition req){
++        if (configs.getTenantSupportConf().getTenantUseEs().contains(ContextUtil.getTenant())){
++            return queryEsByCondition(req);
++        }
++        return queryMysqlByCondition(req);
++    }
++
++    /**
++     * 根据条件查询ES渠道信息。
++     * @param req
++     * 包含查询条件的请求对象，可能包括父渠道ID、搜索关键字和级别等信息。
++     * @return
++     * 返回渠道信息的结果，如果成功找到渠道信息，则返回Result.success，否则返回Result.fail。
++     */
++    public Result<List<ChannelInfoDto>> queryEsByCondition(GetChannelInfoByCondition req){
++        //通过渠道id列表查询
++        List<ChannelInfoEo> channelInfoEos = new ArrayList();
++        if(CollectionUtils.isNotEmpty(req.getChannelIds())){
++            channelInfoEos = channelInfoRepository.findByIdIn(req.getChannelIds());
++            // 从扩展信息中获取详细信息并填充到渠道信息中
++            this.getDetailFromExtendInfo(channelInfoEos);
++            // 将查询到的渠道信息转换为DTO格式，并返回成功结果
++            return Result.success(channelInfoEos.stream().map(channelInfoEo->channelInfoConverter.eoToDto(channelInfoEo)).collect(Collectors.toList()));
++        }
++        //根据parentId查询渠道信息
++        if (Objects.nonNull(req.getParentId())){
++            ChannelInfoEo parentChannel = channelInfoRepository.findChannelInfoEoById(req.getParentId());
++            if (Objects.isNull(parentChannel)){
++                return Result.fail(500,"未找到该父级渠道");
++            }
++
++            List<ChannelInfoEo> channelInfoPoListParentId = channelInfoRepository.findByParentUuid(parentChannel.getUuid());
++            if (CollectionUtils.isEmpty(channelInfoEos)){
++                channelInfoEos.addAll(channelInfoPoListParentId);
++            }
++        }
++        //名称模糊匹配或者媒体ID精准搜索
++        if (StringUtils.isNotBlank(req.getSearchKey())){
++            List<ChannelInfoEo> channelInfoEoListName = new ArrayList<>();
++
++            BoolQueryBuilder boolQueryBuilder = QueryBuilders.boolQuery();
++            if (StringUtils.isNotBlank(req.getSearchKey())){
++                boolQueryBuilder.should(QueryBuilders.wildcardQuery("name.keyword","*"+req.getSearchKey()+"*"));
++                boolQueryBuilder.should(QueryBuilders.matchQuery("media_id",req.getSearchKey()));
++            }
++            NativeSearchQueryBuilder nativeSearchQueryBuilder = new NativeSearchQueryBuilder();
++            nativeSearchQueryBuilder.withQuery(boolQueryBuilder);
++            SearchHits<ChannelInfoEo> searchHits = elasticsearchRestTemplate.search(nativeSearchQueryBuilder.build(), ChannelInfoEo.class);
++            if (searchHits.getTotalHits() >= 0) {
++                channelInfoEoListName = searchHits.stream().map(SearchHit::getContent).collect(toList());
++                if (Objects.nonNull(req.getLevel())){
++                    channelInfoEoListName = channelInfoEoListName.stream().filter(item -> item.getLevel().equals(Byte.valueOf(String.valueOf(req.getLevel())))).collect(toList());
++                }
++            }
++//            List<ChannelInfoEo> channelInfoEoListName = channelInfoRepository.findByNameLikeOrMediaIdAndLevel(req.getSearchKey(),req.getSearchKey(),req.getLevel());
++//            List<ChannelInfoEo> channelInfoEoListName = channelInfoRepository.findByNameLike(req.getSearchKey());
++//            if (CollectionUtils.isEmpty(channelInfoEoListName)){
++//                channelInfoEoListName = channelInfoRepository.findByMediaId(req.getSearchKey());
++//            }
++            if (CollectionUtils.isEmpty(channelInfoEos)){
++                channelInfoEos.addAll(channelInfoEoListName);
++            }else {
++                Map<Long, ChannelInfoEo> map = channelInfoEoListName.stream().collect(Collectors.toMap(ChannelInfoEo::getId, Function.identity()));
++
++                channelInfoEos = channelInfoEos.stream().filter(item -> null != map.get(item.getId())).collect(toList());
++                if (CollectionUtils.isEmpty(channelInfoEos)) {
++                    return Result.success(Collections.emptyList());
++                }
++            }
++        }
++        this.getDetailFromExtendInfo(channelInfoEos);
++        return Result.success(channelInfoEos.stream().map(channelInfoEo->channelInfoConverter.eoToDto(channelInfoEo)).collect(Collectors.toList()));
++    }
++
++    /**
++     * 根据条件查询MySQL中的渠道信息。
++     *
++     * @param req
++     * 包含查询条件的请求对象，可能包括渠道ID列表、父渠道ID、搜索关键字、租户ID和租户代码以及渠道级别。
++     * @return
++     * 返回渠道信息的查询结果，包含符合条件的渠道信息列表。
++     */
++    private Result<List<ChannelInfoDto>> queryMysqlByCondition(GetChannelInfoByCondition req){
++        //通过渠道id列表查询
++        if (CollectionUtils.isNotEmpty(req.getChannelIds())) {
++            Condition<ChannelInfoPo> condition1 = new Condition<>(ChannelInfoPo.class);
++            condition1.and().andIn("id", req.getChannelIds());
++            if (StringUtils.isNotBlank(req.getTenantId())) {
++                if (!configs.getTenantSupportConf().getTenantChannelDataSync().contains(req.getTenantId())) {
++                    condition1.and().andEqual("tenant_id", req.getTenantId());
++                }
++            }
++            if (StringUtils.isNotBlank(req.getTenantCode())) {
++                if (!configs.getTenantSupportConf().getTenantChannelDataSync().contains(req.getTenantCode())) {
++                    condition1.and().andEqual("tenant_code", req.getTenantCode());
++                }
++            }
++            if (req.getLevel() != null) {
++                condition1.and().andEqual("level", req.getLevel());
++            }
++            List<ChannelInfoPo> channelInfoPoListIds = channelInfoMapper.findAllByCondition(condition1);
++            List<ChannelInfoDto> result = new ArrayList();
++            channelInfoPoListIds.forEach(channelInfoPo -> {
++                ChannelInfoDto channelInfoDto = channelInfoConverter.poToDto(channelInfoPo);
++                getExtendInfo(channelInfoPo,channelInfoDto);
++                result.add(channelInfoDto);
++            });
++
++            return Result.success(result);
++        }
++
++        List<ChannelInfoPo> intersection = new ArrayList<>();
++        //根据parentId查询渠道信息
++        if (null != req.getParentId()) {
++            ChannelInfoPo channelInfoPo = channelInfoMapper.findByPrimaryKey(req.getParentId());
++            if (null != channelInfoPo) {
++                Condition<ChannelInfoPo> condition = new Condition<>(ChannelInfoPo.class);
++                condition.and().andEqual("parent_uuid", channelInfoPo.getUuid());
++                List<ChannelInfoPo> channelInfoPoListParentId = channelInfoMapper.findAllByCondition(condition);
++                if (CollectionUtils.isNotEmpty(channelInfoPoListParentId)) {
++                    if (CollectionUtils.isEmpty(intersection)) {
++                        intersection.addAll(channelInfoPoListParentId);
++                    } else {
++                        intersection = intersection.stream().filter(item -> channelInfoPoListParentId.contains(item)).collect(toList());
++                    }
++                }
++            }
++        }
++        //名称模糊匹配
++        if (StringUtils.isNotEmpty(req.getSearchKey())) {
++            Condition<ChannelInfoPo> condition = new Condition<>(ChannelInfoPo.class);
++            condition.and().andLike("name", "%" + req.getSearchKey() + "%");
++            if (StringUtils.isNotBlank(req.getTenantId())) {
++                if (!configs.getTenantSupportConf().getTenantChannelDataSync().contains(req.getTenantId())) {
++                    condition.and().andEqual("tenant_id", req.getTenantId());
++                }
++            }
++            if (StringUtils.isNotBlank(req.getTenantCode())) {
++                if (!configs.getTenantSupportConf().getTenantChannelDataSync().contains(req.getTenantCode())) {
++                    condition.and().andEqual("tenant_code", req.getTenantCode());
++                }
++            }
++            if (req.getLevel() != null) {
++                condition.and().andEqual("level", req.getLevel());
++            }
++            List<ChannelInfoPo> channelInfoPoListName = channelInfoMapper.findAllByCondition(condition);
++            if (CollectionUtils.isNotEmpty(channelInfoPoListName)) {
++                if (CollectionUtils.isEmpty(intersection)) {
++                    intersection.addAll(channelInfoPoListName);
++                } else {
++                    Map<Long, ChannelInfoPo> map = channelInfoPoListName.stream().collect(Collectors.toMap(ChannelInfoPo::getId, Function.identity()));
++
++                    intersection = intersection.stream().filter(item -> null != map.get(item.getId())).collect(toList());
++                    if (CollectionUtils.isEmpty(intersection)) {
++                        return null;
++                    }
++                }
++            }
++        }
++        List<ChannelInfoDto> result = new ArrayList<>();
++        intersection.forEach(channelInfoPo -> {
++            ChannelInfoDto channelInfoDto = channelInfoConverter.poToDto(channelInfoPo);
++            getExtendInfo(channelInfoPo,channelInfoDto);
++            result.add(channelInfoDto);
++        });
++
++        return Result.success(result);
++    }
++
++    /**
++     * 获取扩展信息。
++     * 根据渠道信息中的扩展类型，查询并设置相应的扩展信息到渠道信息DTO中。
++     *
++     * @param channelInfoPo 渠道信息持久化对象，包含需要查询扩展信息的渠道ID和扩展类型。
++     * @param channelInfoDTO 渠道信息传输对象，用于接收查询到的扩展信息。
++     */
+     private void getExtendInfo(ChannelInfoPo channelInfoPo,ChannelInfoDto channelInfoDTO){
++        // 如果扩展类型不为空，则根据扩展类型查询不同的扩展信息
+         if (StringUtils.isNotBlank(channelInfoPo.getExtendType())){
+             switch (channelInfoPo.getExtendType()){
+                 case "ACCOUNT":
++                    // 根据渠道ID查询账户扩展信息
+                     List<ChannelExtendAccountInfoPo> channelExtendAccountInfoPos = channelExtendAccountInfoMapper.selectAccountInfoListByIds(AccountInfoQry.builder()
+                             .ids(Collections.singletonList(channelInfoPo.getExtendId()))
+                             .build());
+-                    ChannelExtendAccountInfoPo accountInfo = channelExtendAccountInfoPos.get(0);
+-                    if (Objects.isNull(accountInfo)) {
++                    // 如果查询结果为空，则跳出当前流程
++                    if (CollectionUtils.isEmpty(channelExtendAccountInfoPos)){
+                         break;
+                     }
+-                    channelInfoDTO.setMediaId(channelExtendAccountInfoPos.get(0).getMediaId());
+-                    channelInfoDTO.setMediaCode(channelExtendAccountInfoPos.get(0).getMediaCode());
+-                    channelInfoDTO.setStatus(channelExtendAccountInfoPos.get(0).getStatus());
++                    // 设置账户相关的扩展信息到DTO中
++                    ChannelExtendAccountInfoPo accountInfo = channelExtendAccountInfoPos.get(0);
++                    JSONObject accountExtendInfo = JSONObject.parseObject(accountInfo.getExtendInfo());
++                    channelInfoDTO.setMediaId(accountInfo.getMediaId());
++                    channelInfoDTO.setMediaCode(accountInfo.getMediaCode());
++                    channelInfoDTO.setStatus(getMapping(accountInfo.getMediaCode(),accountInfo.getStatus()));
++                    channelInfoDTO.setBudget(accountInfo.getBudget());
++                    channelInfoDTO.setBudgetMode(getMapping(accountInfo.getMediaCode(),accountExtendInfo.getString("budget_mode")));
++                    channelInfoDTO.setBalance(accountInfo.getBalance());
+                     break;
+                 case "TRACK":
+                     break;
+-                case "AD":
+-                    ChannelExtendAdInfoPo adInfo = channelExtendAdInfoMapper.selectById(channelInfoPo.getExtendId());
+-                    if (adInfo!=null) {
+-                        channelInfoDTO.setMediaId(adInfo.getMediaId());
+-                        channelInfoDTO.setMediaCode(adInfo.getMediaCode());
+-                        channelInfoDTO.setStatus(adInfo.getStatus());
+-                    }
+-                    break;
+                 case "CAMPAIGN":
++                    // 根据营销活动ID查询营销活动扩展信息
+                     ChannelExtendCampaignInfoPo campaignInfo = channelExtendCampaignInfoMapper.selectById(channelInfoPo.getExtendId());
++                    // 如果查询结果不为空，则解析并设置营销活动相关的扩展信息到DTO中
+                     if (campaignInfo != null) {
++                        JSONObject camExtendInfo = JSONObject.parseObject(campaignInfo.getExtendInfo());
+                         channelInfoDTO.setMediaId(campaignInfo.getMediaId());
+                         channelInfoDTO.setMediaCode(campaignInfo.getMediaCode());
+-                        channelInfoDTO.setStatus(campaignInfo.getStatus());
++                        channelInfoDTO.setStatus(getMapping(campaignInfo.getMediaCode(), campaignInfo.getStatus()));
++                        getDetailExtendInfo(channelInfoDTO,camExtendInfo);
++                    }
++                    break;
++                case "AD":
++                    // 根据广告ID查询广告扩展信息
++                    ChannelExtendAdInfoPo adInfo = channelExtendAdInfoMapper.selectById(channelInfoPo.getExtendId());
++                    // 如果查询结果不为空，则解析并设置广告相关的扩展信息到DTO中
++                    if (adInfo!=null) {
++                        JSONObject extendInfo = JSONObject.parseObject(adInfo.getExtendInfo());
++                        channelInfoDTO.setMediaId(adInfo.getMediaId());
++                        channelInfoDTO.setMediaCode(adInfo.getMediaCode());
++                        channelInfoDTO.setStatus(getMapping(adInfo.getMediaCode(), adInfo.getStatus()));
++                        getDetailExtendInfo(channelInfoDTO,extendInfo);
+                     }
+                     break;
+                 case "CREATIVITY":
++                    // 根据创意ID查询创意扩展信息
+                     ChannelExtendCreativityInfoPo creativityInfo = channelExtendCreativityInfoMapper.selectById(channelInfoPo.getExtendId());
++                    // 如果查询结果不为空，则设置创意相关的扩展信息到DTO中
+                     if (creativityInfo != null) {
+                         channelInfoDTO.setMediaId(creativityInfo.getMediaId());
+                         channelInfoDTO.setMediaCode(creativityInfo.getMediaCode());
+-                        channelInfoDTO.setStatus(creativityInfo.getStatus());
++                        channelInfoDTO.setStatus(getMapping(creativityInfo.getMediaCode(), creativityInfo.getStatus()));
+                     }
+                     break;
+                 default:
+@@ -171,4 +445,158 @@ public class ChannelInfoService {
+             }
+         }
+     }
++
++    /**
++     * 获取详细扩展信息并设置到ChannelInfoDto对象中。
++     * 该方法主要处理预算（budget）和出价（cpa_bid）信息的获取与转换，将元单位转换为厘单位。
++     *
++     * @param channelInfoDTO ChannelInfoDto对象，用于接收并存储从扩展信息中提取的数据。
++     * @param extendInfo 包含预算和出价等扩展信息的JSONObject对象。
++     */
++    private void getDetailExtendInfo(ChannelInfoDto channelInfoDTO,JSONObject extendInfo){
++        if (!configs.getChannelSupportFieldConf().getMediaCodeSupportList().contains(channelInfoDTO.getMediaCode())){
++            return;
++        }
++        //乘以1000主要是将元转化为厘
++        if (StringUtils.isNotBlank(extendInfo.getString("budget"))){
++            channelInfoDTO.setBudget(String.valueOf(extendInfo.getInteger("budget") * 1000));
++        } else if (StringUtils.isNotBlank(extendInfo.getJSONObject("data").getString("budget"))){
++            channelInfoDTO.setBudget(String.valueOf(extendInfo.getJSONObject("data").getInteger("budget") * 1000));
++        }
++        // 设置预算模式
++        if (StringUtils.isNotBlank(extendInfo.getString("budget_mode"))){
++            channelInfoDTO.setBudgetMode(getMapping(channelInfoDTO.getMediaCode(),extendInfo.getString("budget_mode")));
++        }
++        // 将出价从元单位转换为厘单位
++        if (StringUtils.isNotBlank(extendInfo.getString("cpa_bid"))){
++            channelInfoDTO.setBid(String.valueOf(extendInfo.getInteger("cpa_bid") * 1000));
++        }else if (StringUtils.isNotBlank(extendInfo.getJSONObject("data").getString("cpa_bid"))){
++            channelInfoDTO.setBid(String.valueOf(extendInfo.getJSONObject("data").getInteger("cpa_bid") * 1000));
++        }
++
++    }
++
++    /**
++     * 通过ES获取详细扩展信息
++     * @param channelInfoDTO 渠道信息数据传输对象，用于存储从ES获取的详细扩展信息
++     * @param extendInfo ES中获取的原始扩展信息JSON对象
++     */
++    private void getDetailExtendInfoByEs(ChannelInfoEo channelInfoDTO,JSONObject extendInfo){
++        if (!configs.getChannelSupportFieldConf().getMediaCodeSupportList().contains(channelInfoDTO.getMediaCode())){
++            return;
++        }
++        //乘以1000主要是将元转化为厘
++        if (StringUtils.isNotBlank(extendInfo.getString("budget"))){
++            channelInfoDTO.setBudget(String.valueOf(extendInfo.getInteger("budget") * 1000));
++        } else if (StringUtils.isNotBlank(extendInfo.getJSONObject("data").getString("budget"))){
++            channelInfoDTO.setBudget(String.valueOf(extendInfo.getJSONObject("data").getInteger("budget") * 1000));
++        }
++        // 设置预算模式
++        if (StringUtils.isNotBlank(extendInfo.getString("budget_mode"))){
++            channelInfoDTO.setBudgetMode(getMapping(channelInfoDTO.getMediaCode(),extendInfo.getString("budget_mode")));
++        }
++        // 将出价从元单位转换为厘单位
++        if (StringUtils.isNotBlank(extendInfo.getString("cpa_bid"))){
++            channelInfoDTO.setBid(String.valueOf(extendInfo.getInteger("cpa_bid") * 1000));
++        }else if (StringUtils.isNotBlank(extendInfo.getJSONObject("data").getString("cpa_bid"))){
++            channelInfoDTO.setBid(String.valueOf(extendInfo.getJSONObject("data").getInteger("cpa_bid") * 1000));
++        }
++
++    }
++
++    /**
++     * 从扩展信息中获取详细信息。
++     * 遍历渠道信息列表，根据不同的扩展类型（ACCOUNT, TRACK, AD, CAMPAIGN, CREATIVITY等），
++     * 对渠道信息对象进行不同的处理，如设置预算、预算模式和出价等。
++     *
++     * @param channelInfoEos
++     * 渠道信息实体列表，包含各个渠道的详细信息及扩展信息。
++     */
++    private void getDetailFromExtendInfo(List<ChannelInfoEo> channelInfoEos){
++        for (ChannelInfoEo channelInfoEo : channelInfoEos) {
++            //去除没有扩展信息的渠道
++            if (StringUtils.isBlank(channelInfoEo.getExtendType()) ){
++                continue;
++            }
++            channelInfoEo.setStatus(getMapping(channelInfoEo.getMediaCode(),channelInfoEo.getStatus()));
++            switch (channelInfoEo.getExtendType()){
++                case "ACCOUNT":
++                    JSONObject accountExtendInfo = JSONObject.parseObject(channelInfoEo.getAccountExtendInfo());
++                    if (accountExtendInfo != null) {
++                        channelInfoEo.setBudgetMode(getMapping(channelInfoEo.getMediaCode(),accountExtendInfo.getString("budget_mode")));
++                    }
++                    break;
++                case "TRACK":
++                    break;
++                case "CAMPAIGN":
++                    JSONObject camExtendInfo = JSONObject.parseObject(channelInfoEo.getCampaignExtendInfo());
++                    if (camExtendInfo != null && camExtendInfo.getJSONObject("data") != null) {
++                        getDetailExtendInfoByEs(channelInfoEo,camExtendInfo);
++                    }
++                    break;
++                case "AD":
++                    JSONObject extendInfo = JSONObject.parseObject(channelInfoEo.getAdExtendInfo());
++                    if (extendInfo!=null && extendInfo.getJSONObject("data") != null) {
++                        getDetailExtendInfoByEs(channelInfoEo,extendInfo);
++                    }
++                    break;
++                case "CREATIVITY":
++                    break;
++                default:
++                    break;
++            }
++        }
++    }
++
++    /**
++     * 获取渠道扩展信息映射关系
++     * @param mediaCode
++     * @param mapping
++     * @return
++     */
++    private String getMapping(String mediaCode,String mapping){
++        if (!configs.getChannelSupportFieldConf().getMediaCodeSupportList().contains(mediaCode)){
++            return null;
++        }
++        if (Objects.nonNull(configs.getChannelMappingConf().get(mediaCode))){
++            //获取状态映射
++            if (Objects.nonNull(configs.getChannelMappingConf().get(mediaCode).getStatusMap())
++                    && StringUtils.isNotBlank(configs.getChannelMappingConf().get(mediaCode).getStatusMap().get(mapping))){
++                return configs.getChannelMappingConf().get(mediaCode).getStatusMap().get(mapping);
++            }
++            //获取预算模式映射
++            if (Objects.nonNull(configs.getChannelMappingConf().get(mediaCode).getBudgetModeMap())
++                    && StringUtils.isNotBlank(configs.getChannelMappingConf().get(mediaCode).getBudgetModeMap().get(mapping))){
++                return configs.getChannelMappingConf().get(mediaCode).getBudgetModeMap().get(mapping);
++            }
++        }
++        return "--";
++    }
++
++    private void useQueryBuilder(GetChannelInfoByCondition req){
++        BoolQueryBuilder boolQueryBuilder = QueryBuilders.boolQuery();
++        BoolQueryBuilder orBoolQueryBuilder = QueryBuilders.boolQuery();
++        ChannelInfoEo parentChannel = channelInfoRepository.findChannelInfoEoById(req.getParentId());
++        if (Objects.isNull(parentChannel)){
++            return;
++        }
++        if (StringUtils.isNotBlank(parentChannel.getUuid())){
++            boolQueryBuilder.must(QueryBuilders.termQuery("parent_uuid",parentChannel.getUuid()));
++        }
++        if (StringUtils.isNotBlank(req.getSearchKey())){
++            orBoolQueryBuilder.should(QueryBuilders.wildcardQuery("name.keyword","*"+req.getSearchKey()+"*"));
++            orBoolQueryBuilder.should(QueryBuilders.matchQuery("media_id",req.getSearchKey()));
++//                boolQueryBuilder.must(orBoolQueryBuilder);
++        }
++        if (req.getLevel() != null){
++            boolQueryBuilder.must(QueryBuilders.matchQuery("level",req.getLevel()));
++        }
++        NativeSearchQueryBuilder nativeSearchQueryBuilder = new NativeSearchQueryBuilder();
++        nativeSearchQueryBuilder.withQuery(boolQueryBuilder);
++        SearchHits<ChannelInfoEo> searchHits = elasticsearchRestTemplate.search(nativeSearchQueryBuilder.build(), ChannelInfoEo.class);
++        if (searchHits.getTotalHits() <= 0) {
++            return;
++        }
++        List<ChannelInfoEo> channelInfoEos = searchHits.stream().map(SearchHit::getContent).collect(toList());
++    }
+ }
+diff --git a/tdcore/src/main/java/cn/caijiajia/tdcore/support/converter/ChannelInfoConverter.java b/tdcore/src/main/java/cn/caijiajia/tdcore/support/converter/ChannelInfoConverter.java
+index fced84a..99466fd 100644
+--- a/tdcore/src/main/java/cn/caijiajia/tdcore/support/converter/ChannelInfoConverter.java
++++ b/tdcore/src/main/java/cn/caijiajia/tdcore/support/converter/ChannelInfoConverter.java
+@@ -4,6 +4,8 @@ import cn.caijiajia.tdcore.contract.dto.channelmgr.ChannelInfoDto;
+ import cn.caijiajia.tdcore.domain.es.eo.ChannelInfoEo;
+ import cn.caijiajia.tdcore.domain.tdplus.po.ChannelInfoPo;
+ import org.mapstruct.Mapper;
++import org.mapstruct.Mapping;
++import org.mapstruct.Mappings;
+ 
+ /**
+  * @author yaojunguang
+diff --git a/tdcore/src/main/resources/cn/caijiajia/tdcore/domain/tdplus/mapper/ChannelExtendAccountInfoMapper.xml b/tdcore/src/main/resources/cn/caijiajia/tdcore/domain/tdplus/mapper/ChannelExtendAccountInfoMapper.xml
+index 560b686..fe934e9 100644
+--- a/tdcore/src/main/resources/cn/caijiajia/tdcore/domain/tdplus/mapper/ChannelExtendAccountInfoMapper.xml
++++ b/tdcore/src/main/resources/cn/caijiajia/tdcore/domain/tdplus/mapper/ChannelExtendAccountInfoMapper.xml
+@@ -15,10 +15,14 @@
+         <result column="group_id" jdbcType="INTEGER" property="groupId"/>
+         <result column="house_keeper_id" jdbcType="VARCHAR" property="houseKeeperId"/>
+         <result column="tenant_id" jdbcType="VARCHAR" property="tenantId"/>
++        <result column="tenant_code" jdbcType="VARCHAR" property="tenantCode"/>
++        <result column="budget" jdbcType="VARCHAR" property="budget"/>
++        <result column="balance" jdbcType="VARCHAR" property="balance"/>
+     </resultMap>
+ 
+     <sql id="Base_Columns">
+         `id`,`status`,`media_id`,`media_code`,`extend_info`,`created_at`,`updated_at`,`house_keeper_uuid`,`group_id`,`house_keeper_id`,`tenant_id`
++        ,`tenant_code`,`budget`,`balance`
+     </sql>
+ 
+     <select id="selectAccountInfoListByQry" parameterType="cn.caijiajia.tdcore.contract.dto.channelmgr.AccountInfoQry" resultMap="ResultMap">

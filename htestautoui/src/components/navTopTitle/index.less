@@ -1,0 +1,48 @@
+.navTopTitle {
+  display: flex;
+  align-items: center;
+  height: 50px;
+  // margin: 10px 0;
+  // padding: 10px;
+  padding-left: 10px;
+  font-weight: 700;
+  font-size: 16px;
+  background-color: #fff;
+
+  .backIcon {
+    padding-right: 10px;
+    color: #1c6bfb;
+    cursor: pointer;
+  }
+
+  .navContainer {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+
+    .navContent {
+      max-width: 70%;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+
+      .subTitle {
+        position: relative;
+        padding-left: 10px;
+
+        &::before {
+          position: absolute;
+          top: 0;
+          left: 5px;
+          content: '|';
+        }
+      }
+
+      .titleSeparator {
+        padding: 0 5px;
+      }
+    }
+  }
+}

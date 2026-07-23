@@ -1,0 +1,31 @@
+# IVR自动化测试平台 - 基础依赖包
+# 用于快速体验和演示，不包含IVR测试功能
+
+# Web框架核心
+fastapi==0.116.1
+uvicorn==0.35.0
+pydantic==2.11.7
+pydantic-settings==2.10.1
+
+# 数据库
+SQLAlchemy==2.0.41
+aiomysql==0.2.0
+
+# 认证安全
+python-jose[cryptography]==3.5.0
+passlib[bcrypt]==1.7.4
+python-multipart==0.0.20
+
+# HTTP和网络
+requests==2.32.4
+websocket-client==1.8.0
+
+# 配置管理
+python-dotenv==1.0.1
+
+# 云存储（可选）
+oss2==2.19.1
+hvac==2.3.0
+
+# 安装命令：
+# pip install -r requirements-basic.txt

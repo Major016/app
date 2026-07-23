@@ -1,0 +1,83 @@
+@import url('./amisJson/baseDetail/index.less');
+
+
+.task-detail {
+  height: 100%;
+
+  .antd-Tabs--line > .antd-Tabs-linksContainer-wrapper::before {
+    border-bottom-color: #d4d6d9;
+  }
+
+  &-goback {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    height: 50px;
+    margin-top: 10px;
+    margin-bottom: 5px;
+    padding-left: 15px;
+    color: #101010;
+    font-weight: 500;
+    font-size: 16px;
+    background-color: #fff;
+  }
+
+  &-icon {
+    margin-right: 8px;
+    color: #1677ff;
+    font-size: 20px;
+    cursor: pointer;
+  }
+
+  .antd-Field-quickEditBtn {
+    color: #1677ff;
+  }
+
+  .antd-Table {
+    .antd-Table-table {
+      thead {
+        th {
+          background-color: #f4f5f9;
+          border: none;
+        }
+      }
+    }
+  }
+
+  .task-manage-details {
+    .antd-Tabs-links > li {
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box !important;
+      width: 125px;
+      padding: 0 20px;
+    }
+  }
+}
+
+.antd-Field--quickEditable {
+  display: flex;
+  align-items: center;
+}
+
+.reqAndRespTableClassName {
+  overflow: auto;
+  height: calc(100vh - 260px);
+}
+
+.caseTestingTableClass {
+  .ant-table-body {
+    overflow-y: auto;
+    height: 600px;
+  }
+}
+
+.searchButtonClass {
+  text-align: end;
+}
+
+.antd-Crud-filters {
+  .ant-card-body {
+    padding: 24px 24px 5px 24px !important;
+  }
+}

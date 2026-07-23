@@ -1,0 +1,122 @@
+
+.task-center-detail {
+  .ant-card {
+    margin-top: 10px
+  }
+}
+
+.antd-Field--quickEditable {
+  display: flex;
+  align-items: center;
+}
+
+.antd-Wrapper--md, .antd-Container--md {
+  padding: 0 !important;
+}
+
+.antd-Table-table > tbody > tr > td, .antd-Table-table > tbody > tr > th {
+  padding: 10px 10px !important;
+}
+
+.initStyle() {
+  color: rgba(0, 0, 0, 0.55);
+  font-size: 14px;
+}
+
+.formItemTextInitStyle {
+  .antd-PlainField {
+    .initStyle;
+  }
+}
+
+.formItemLabelStyle {
+  .ant-form-item-label > label {
+    .initStyle;
+  }
+}
+
+.task-static-form {
+  .antd-Form-item {
+    margin-bottom: 16px;
+  }
+}
+
+.requirement-analysis-page {
+  .antd-Form-group {
+    margin-bottom: 24px;
+
+    &:has(.antd-InputTable) {
+      margin-bottom: 24px;
+    }
+  }
+
+  .antd-Form-groupTitle {
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e8e8e8;
+  }
+
+  .requirement-text-content {
+    .antd-PlainField {
+      line-height: 1.8;
+      color: #666;
+      white-space: normal;
+      word-wrap: break-word;
+      word-break: break-all;
+    }
+  }
+
+  .antd-InputTable {
+    .antd-Table {
+      font-size: 13px;
+
+      .antd-Table-table {
+        thead {
+          th {
+            background-color: #fafafa;
+            font-weight: 500;
+            color: #333;
+            padding: 12px 8px;
+          }
+        }
+
+        tbody {
+          td {
+            color: #666;
+            padding: 12px 8px;
+            line-height: 1.6;
+          }
+        }
+      }
+    }
+  }
+
+  // 表单项标签样式
+  .antd-Form-item {
+    margin-bottom: 16px;
+
+    .antd-Form-label {
+      //font-weight: 500;
+      color: #333;
+    }
+  }
+}
+
+.task-default-page {
+  height: 500px;
+
+  .antd-Page-body {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+.batchSubmitClass {
+  margin-top: 8px;
+  margin-bottom: 8px;
+}

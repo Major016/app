@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.htestauto.mapper.TestSectionStepFieldMapper" >
+  <resultMap id="BaseResultMap" type="cn.caijiajia.htestauto.domain.TestSectionStepField" >
+    <id column="id" property="id" jdbcType="BIGINT" />
+    <result column="step_id" property="stepId" jdbcType="BIGINT" />
+    <result column="field_id" property="fieldId" jdbcType="BIGINT" />
+    <result column="parameterized" property="parameterized" jdbcType="INTEGER" />
+    <result column="value" property="value" jdbcType="VARCHAR" />
+    <result column="description" property="description" jdbcType="VARCHAR" />
+    <result column="created_by" property="createdBy" jdbcType="VARCHAR" />
+    <result column="updated_by" property="updatedBy" jdbcType="VARCHAR" />
+    <result column="created_at" property="createdAt" jdbcType="TIMESTAMP" />
+    <result column="updated_at" property="updatedAt" jdbcType="TIMESTAMP" />
+    <result column="extra" property="extra" jdbcType="LONGVARCHAR" />
+  </resultMap>
+
+  <sql id="table_name">
+    test_section_step_field
+  </sql>
+
+  <sql id="Base_Column_List" >
+    `id`, `step_id`, `field_id`, `parameterized`, `value`, `description`, `created_by`,
+    `updated_by`, `created_at`, `updated_at`,`extra`
+  </sql>
+  <sql id="set" >
+    <if test="id != null" >
+      `id` = #{id,jdbcType=BIGINT},
+    </if>
+    <if test="stepId != null" >
+      `step_id` = #{stepId,jdbcType=BIGINT},
+    </if>
+    <if test="field_id != null" >
+      `field_id` = #{field_id,jdbcType=BIGINT},
+    </if>
+    <if test="parameterized != null" >
+      `parameterized` = #{parameterized,jdbcType=INTEGER},
+    </if>
+    <if test="value != null" >
+      `value` = #{value,jdbcType=VARCHAR},
+    </if>
+    <if test="description != null" >
+      `description` = #{description,jdbcType=VARCHAR},
+    </if>
+    <if test="createdBy != null" >
+      `created_by` = #{createdBy,jdbcType=VARCHAR},
+    </if>
+    <if test="updatedBy != null" >
+      `updated_by` = #{updatedBy,jdbcType=VARCHAR},
+    </if>
+    <if test="createdAt != null" >
+      `created_at` = #{createdAt,jdbcType=TIMESTAMP},
+    </if>
+    <if test="updatedAt != null" >
+      `updated_at` = #{updatedAt,jdbcType=TIMESTAMP},
+    </if>
+    <if test="extra != null" >
+      `extra` = #{extra,jdbcType=LONGVARCHAR},
+    </if>
+  </sql>
+
+  <update id="updateByExampleWithBLOBs" parameterType="map" >
+
+    update `test_section_step_field`
+    set `id` = #{record.id,jdbcType=BIGINT},
+      `step_id` = #{record.stepId,jdbcType=BIGINT},
+      `field_id` = #{record.field_id,jdbcType=VARCHAR},
+      `parameterized` = #{record.parameterized,jdbcType=INTEGER},
+      `value` = #{record.value,jdbcType=VARCHAR},
+      `description` = #{record.description,jdbcType=VARCHAR},
+      `created_by` = #{record.createdBy,jdbcType=VARCHAR},
+      `updated_by` = #{record.updatedBy,jdbcType=VARCHAR},
+      `created_at` = #{record.createdAt,jdbcType=TIMESTAMP},
+      `updated_at` = #{record.updatedAt,jdbcType=TIMESTAMP},
+      `extra` = #{record.extra,jdbcType=LONGVARCHAR}
+  </update>
+
+  <update id="updateFieldId" parameterType="cn.caijiajia.htestauto.domain.TestSectionStepField">
+    update <include refid="table_name"/>
+    set `field_id` = #{fieldId}
+    where id = #{id}
+  </update>
+
+</mapper>

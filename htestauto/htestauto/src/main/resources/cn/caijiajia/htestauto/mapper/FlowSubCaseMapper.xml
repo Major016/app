@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.caijiajia.htestauto.mapper.FlowSubCaseMapper">
+    <resultMap id="domainResult" type="cn.caijiajia.htestauto.domain.FlowSubCase">
+        <result property="id" column="id"/>
+        <result property="caseId" column="case_id"/>
+        <result property="subCaseId" column="sub_case_id"/>
+        <result property="sort" column="sort"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <sql id="table_name">
+        flow_sub_case
+    </sql>
+
+    <sql id="select-param-column">
+        id, case_id, sub_case_id, `sort`, created_at, updated_at
+    </sql>
+
+    <sql id="set">
+        <if test="id != null ">
+            id = #{ id },
+        </if>
+        <if test="caseId != null ">
+            case_id = #{caseId},
+        </if>
+        <if test="subCaseId != null ">
+            sub_case_id = #{subCaseId},
+        </if>
+        <if test="sort != null ">
+            `sort` = #{sort},
+        </if>
+        
+    </sql>
+
+    <insert id="add" parameterType="cn.caijiajia.htestauto.domain.FlowSubCase" useGeneratedKeys="true"
+            keyProperty="id" keyColumn="id">
+        INSERT
+        <include refid="table_name"/>
+        <set>
+            <include refid="set"/>
+        </set>
+    </insert>
+
+    <select id="getMaxSort" resultType="java.lang.Integer">
+        select max(`sort`) from <include refid="table_name"/> where case_id = #{caseId}
+    </select>
+
+    <update id="updateSort" parameterType="cn.caijiajia.htestauto.domain.FlowSubCase">
+        update <include refid="table_name"/>
+        set `sort` = #{sort}
+        where case_id = #{caseId} and sub_case_id = #{subCaseId}
+    </update>
+
+    <delete id="deleteByCaseIds">
+        delete from
+        <include refid="table_name"/>
+        where case_id in
+        <foreach collection="caseIds" item="caseId" open="(" close=")" separator=",">
+            #{caseId}
+        </foreach>
+    </delete>
+</mapper>

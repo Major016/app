@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.caijiajia.htestauto.mapper.RunLogOutputDetailMapper" >
+
+  <resultMap id="BaseResultMap" type="cn.caijiajia.htestauto.domain.RunLogOutputDetail" >
+    <id column="id" property="id" jdbcType="BIGINT" />
+    <result column="run_log_detail_id" property="runLogDetailId" jdbcType="BIGINT" />
+    <result column="run_log_id" property="runLogId" jdbcType="BIGINT" />
+    <result column="relation_id" property="relationId" jdbcType="BIGINT" />
+    <result column="type" property="type" jdbcType="INTEGER" />
+    <result column="cloud_key" property="cloudKey" jdbcType="VARCHAR" />
+    <result column="created_at" property="createdAt" jdbcType="TIMESTAMP" />
+    <result column="updated_at" property="updatedAt" jdbcType="TIMESTAMP" />
+    <result column="name" property="name" jdbcType="LONGVARCHAR" />
+  </resultMap>
+
+  <sql id="Base_Column_List" >
+    `id`, `run_log_detail_id`, `run_log_id`, `relation_id`, `type`, `cloud_key`, `created_at`,
+    `updated_at`,`name`
+  </sql>
+
+  <sql id="table_name">
+    run_log_output_detail
+  </sql>
+
+  <sql id="set">
+    <if test="id != null" >
+      #{id,jdbcType=BIGINT},
+    </if>
+    <if test="runLogDetailId != null" >
+      #{runLogDetailId,jdbcType=BIGINT},
+    </if>
+    <if test="runLogId != null" >
+      #{runLogId,jdbcType=BIGINT},
+    </if>
+    <if test="relationId != null" >
+      #{relationId,jdbcType=BIGINT},
+    </if>
+    <if test="type != null" >
+      #{type,jdbcType=INTEGER},
+    </if>
+    <if test="cloudKey != null" >
+      #{cloudKey,jdbcType=VARCHAR},
+    </if>
+    <if test="createdAt != null" >
+      #{createdAt,jdbcType=TIMESTAMP},
+    </if>
+    <if test="updatedAt != null" >
+      #{updatedAt,jdbcType=TIMESTAMP},
+    </if>
+    <if test="name != null" >
+      #{name,jdbcType=LONGVARCHAR},
+    </if>
+  </sql>
+
+  <update id="updateByExample" parameterType="map" >
+    update `run_log_output_detail`
+    set `id` = #{record.id,jdbcType=BIGINT},
+      `run_log_detail_id` = #{record.runLogDetailId,jdbcType=BIGINT},
+      `run_log_id` = #{record.runLogId,jdbcType=BIGINT},
+      `relation_id` = #{record.relationId,jdbcType=BIGINT},
+      `type` = #{record.type,jdbcType=INTEGER},
+      `cloud_key` = #{record.cloudKey,jdbcType=VARCHAR},
+      `created_at` = #{record.createdAt,jdbcType=TIMESTAMP},
+      `updated_at` = #{record.updatedAt,jdbcType=TIMESTAMP}
+  </update>
+
+</mapper>

@@ -1,0 +1,104 @@
+.base-detail {
+  // padding-left: 70px;
+
+  .tpl-info {
+    display: inline-block;
+    width: 80%;
+    padding: 10px 15px;
+    padding-bottom: 5px;
+    background-color: #dff3d7;
+
+    p,
+    span {
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+
+      i {
+        margin-right: 10px;
+        color: #52c41b;
+        font-size: 18px;
+      }
+
+      a {
+        margin: 0 5px;
+      }
+    }
+  }
+
+  .feature-static-form {
+    margin-top: 20px;
+
+    .nodeCodeList_item {
+      .antd-Form-value {
+        .antd-PlainField {
+          display: inline-block;
+          max-width: 120px;
+          overflow: hidden;
+          white-space: nowrap;
+          text-overflow: ellipsis;
+        }
+      }
+
+      .nodeCodeList_item_select {
+        .antd-Panel--form {
+          .antd-ResultBox-value-wrap {
+            max-height: 80px;
+            overflow: auto;
+          }
+        }
+
+        .antd-TreeSelect-popover {
+          .antd-Tree-list {
+            & > li > .antd-Tree-itemLabel.is-disabled {
+              label {
+                display: none;
+              }
+            }
+          }
+        }
+      }
+    }
+    @media (min-width: 768px) {
+      .antd-Form-group {
+        margin-bottom: 10px;
+      }
+    }
+
+    .enum-style {
+      .antd-Form-value {
+        .antd-Action {
+          .antd-TplField {
+            span {
+              display: inline-block;
+              width: 120px;
+              overflow: hidden;
+              color: #1783fc;
+              white-space: nowrap;
+              text-overflow: ellipsis;
+            }
+          }
+        }
+
+        .antd-PopOver {
+          min-width: 10rem;
+          max-width: 20rem;
+          border: none;
+
+          .antd-Panel-body {
+            padding: 8px;
+          }
+        }
+      }
+    }
+  }
+
+  .antd-Form-static .antd-TextareaControl > textarea {
+    padding: 4px 1.375rem 4px 0.625rem;
+    border: 1px solid #e8e9eb;
+  }
+}
+
+.clean-margin-bottom {
+  margin-bottom: 0;
+}

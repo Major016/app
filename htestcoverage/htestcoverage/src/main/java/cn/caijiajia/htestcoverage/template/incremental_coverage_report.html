@@ -1,0 +1,108 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+    <meta http-equiv='Content-Type' content='text/html; charset=utf-8'>
+    <title>Shuhe Incremental Coverage Report</title>
+</head>
+<body>
+<h1>Shuhe Incremental Coverage Report:   ${jiraRequest} </h1>
+<p>创建者: ${createdBy}</p>
+<p>创建时间: ${createdAt}</p>
+
+<#list appIncrementalBoList as appBo>
+<h2>应用：<span style="color:
+                         <#if appBo.coveredRate < 40>
+                                indianred;
+                            <#elseif appBo.coveredRate < 70>
+                                orange;
+                            <#else>
+                                green;
+                            </#if>">${appBo.appName}
+                    </span></h2>
+<table border="1" style="width:80%; text-align: left;">
+    <tr>
+        <th>Version</th>
+        <th>Baseline Commit</th>
+        <th>Current Commit</th>
+        <th>Total Changes</th>
+        <th>Effect Changes</th>
+        <th>Covered Changes</th>
+        <th>Missed Changes</th>
+        <th>Merge history</th>
+        <th>Covered Rate</th>
+    </tr>
+    <tr>
+        <td>${appBo.version}</td>
+        <td>
+            <span title="${appBo.oldCommit?substring(appBo.oldCommit?index_of('(') + 1, appBo.oldCommit?index_of(')'))}">
+                ${appBo.oldCommit?substring(0, appBo.oldCommit?index_of('('))}
+            </span>
+        </td>
+        <td>
+            <span title="${appBo.newCommit?substring(appBo.newCommit?index_of('(') + 1, appBo.newCommit?index_of(')'))}">
+                ${appBo.newCommit?substring(0, appBo.newCommit?index_of('('))}
+            </span>
+        </td>
+        <td>${appBo.totalChanges}</td>
+        <td>${appBo.effectChanges}</td>
+        <td><span style="color:green">${appBo.coveredChanges}</span></td>
+        <td><span style="color:indianred">${appBo.missedChanges}</span></td>
+        <td>${appBo.merge?c}</td>
+        <td>
+            <span style="color:
+                             <#if appBo.coveredRate < 40>
+                                    indianred;
+                                <#elseif appBo.coveredRate < 70>
+                                    orange;
+                                <#else>
+                                    green;
+                                </#if>">${appBo.coveredRate}%
+            </span>
+        </td>
+    </tr>
+</table>
+<h3>Detail Class Incremental Coverage</h3>
+<table style="background-color: #f0f0f0;" >
+    <thead>
+    <tr>
+        <th style="text-align: left;">Class Name</th>
+        <th style="text-align: left; width: 50px;">状态</th>
+        <th style="text-align: left;">总修改行</th>
+        <th style="text-align: left;">有效行</th>
+        <th style="text-align: left;">覆盖行</th>
+        <th style="text-align: left;">未覆盖行</th>
+        <th style="text-align: left;">覆盖率</th>
+        <th style="text-align: left;">链接</th>
+    </tr>
+    </thead>
+    <tbody>
+    <#list appBo.classIncrementalBoList?sort_by("effectChanges")?reverse as classBo>
+    <td>${classBo.className}</td>
+    <td>${classBo.status?c}</td>
+    <td>${classBo.totalChanges}</td>
+    <td>${classBo.effectChanges}</td>
+    <td>${classBo.coveredChanges}</td>
+    <td>${classBo.missedChanges}</td>
+    <td style="color:
+                            <#if classBo.coveredRate < 30>
+                                 indianred
+                            <#elseif classBo.coveredRate < 70>
+                                orange
+                            <#else>
+                                green
+                            </#if>;">${classBo.coveredRate}%
+    </td>
+    <td>
+        <#if classBo.incrementalHtml??>
+        <a href="${classBo.incrementalHtml}">查看明细</a>
+        <#else>
+        无全量覆盖率文件
+    </#if>
+    </td>
+    </tr>
+    </#list>
+    </tbody>
+</table>
+</#list>
+</body>
+</html>
